@@ -3,16 +3,23 @@
 @import '@fontsource/noto-sans-myanmar/myanmar-400.css';
 @import '@fontsource/noto-sans-myanmar/myanmar-500.css';
 @import '@fontsource/noto-sans-myanmar/myanmar-600.css';
+/* Serif for headings and row labels; Myanmar falls through to Noto Serif Myanmar. */
+@import '@fontsource/source-serif-4/latin-400.css';
+@import '@fontsource/source-serif-4/latin-600.css';
+@import '@fontsource/noto-serif-myanmar/myanmar-400.css';
+@import '@fontsource/noto-serif-myanmar/myanmar-600.css';
 
 /*
  * Design tokens. Usage rules and contrast notes: docs/design/color.md.
- * Secondary gold fails contrast on white: use it only behind dark text or as decoration.
+ * Secondary gold fails contrast on white: use it only behind dark text or as decoration,
+ * except the gold button which pairs it with ink.
  * Spacing uses Tailwind's default 0.25rem scale.
  */
 @theme {
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     'Noto Sans Myanmar', sans-serif;
+  --font-serif: 'Source Serif 4', 'Noto Serif Myanmar', ui-serif, Georgia, serif;
 
   --color-primary-50: #f9f3f4;
   --color-primary-100: #efe2e5;
@@ -21,6 +28,8 @@
   --color-secondary: #f5ba45;
   --color-secondary-50: #fef9f0;
   --color-secondary-100: #fdf1da;
+  /* Darker gold for the gold button hover; ink on this is about 11:1. */
+  --color-secondary-600: #e0a630;
 
   --color-accent: #a01839;
 
@@ -39,14 +48,6 @@
   --container-reading: 46rem;
 }
 
-/*
- * The first screen below the sticky header (5rem logo, 0.5rem padding, 1px border).
- * svh is the viewport while mobile browser bars show, so the bottom is in view on load.
- */
-@utility min-h-first-screen {
-  min-height: calc(100svh - 5.5rem - 1px);
-}
-
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -61,7 +62,7 @@
   h2,
   h3,
   h4 {
-    @apply text-ink font-semibold tracking-tight text-balance;
+    @apply text-ink font-serif font-semibold tracking-tight text-balance;
   }
 
   h1 {
@@ -74,6 +75,10 @@
 
   h3 {
     @apply text-xl leading-snug;
+  }
+
+  th[scope='row'] {
+    @apply font-serif font-semibold;
   }
 
   /* Myanmar stacks vowels and medials above and below the line; tight leading clips them. */
@@ -104,6 +109,53 @@
 
 /* Typography for rendered Markdown/MDX bodies. */
 @layer components {
+  /*
+   * Home brand banner: gentle corners on three sides, a much larger sweep at
+   * the bottom-left (logical end-start). Scale steps match sm / lg.
+   */
+  .home-banner {
+    border-start-start-radius: 1rem;
+    border-start-end-radius: 1rem;
+    border-end-end-radius: 1rem;
+    border-end-start-radius: 3.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .home-banner {
+      border-start-start-radius: 1.25rem;
+      border-start-end-radius: 1.25rem;
+      border-end-end-radius: 1.25rem;
+      border-end-start-radius: 5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .home-banner {
+      border-start-start-radius: 1.5rem;
+      border-start-end-radius: 1.5rem;
+      border-end-end-radius: 1.5rem;
+      border-end-start-radius: 7rem;
+    }
+  }
+
+  .row-label {
+    @apply font-serif font-semibold;
+  }
+
+  /*
+   * Post cover straddles the burgundy hero and the page surface.
+   * Frame is 16:9; half its height is 28.125% of the reading column width
+   * (9/16/2). Hero bottom pad = that overlap + 2rem gap above the photo.
+   */
+  .post-hero--with-cover {
+    padding-bottom: calc(2rem + 28.125%);
+  }
+
+  .post-cover {
+    aspect-ratio: 16 / 9;
+    margin-top: -28.125%;
+  }
+
   .prose-content {
     @apply text-ink text-base leading-relaxed sm:text-lg;
   }
@@ -113,11 +165,11 @@
   }
 
   .prose-content h2 {
-    @apply mt-10 text-2xl;
+    @apply mt-12 text-2xl sm:mt-16;
   }
 
   .prose-content h3 {
-    @apply mt-8 text-xl;
+    @apply mt-8 text-xl sm:mt-10;
   }
 
   .prose-content a {
@@ -138,5 +190,239 @@
 
   .prose-content img {
     @apply rounded-card;
+  }
+
+  /*
+   * Shared hover/press for contact channel rows (same motion as post cards).
+   * Details: docs/design/cards.md.
+   */
+  .pressable {
+    transform-origin: center;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pressable:hover {
+      transform: translateY(-2px) scale(0.985);
+    }
+  }
+
+  .pressable:active {
+    transform: scale(0.96);
+    transition-duration: 100ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable:hover,
+    .pressable:active {
+      transform: none;
+    }
+  }
+
+  /*
+   * Blog hub category pills: same hover/press as cards, plus color ease on select.
+   * Do not reuse `.pressable` (its transform-only transition would drop color timing).
+   */
+  [data-blog-filter] {
+    transform-origin: center;
+    transition:
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-blog-filter]:hover {
+      transform: translateY(-2px) scale(0.985);
+    }
+  }
+
+  [data-blog-filter]:active {
+    transform: scale(0.96);
+    transition-duration: 100ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-blog-filter]:hover,
+    [data-blog-filter]:active {
+      transform: none;
+    }
+  }
+
+  /*
+   * Blog filter results crossfade via View Transitions API.
+   * Only the results block is named so the title and pills stay still.
+   */
+  [data-blog-results] {
+    view-transition-name: blog-results;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  ::view-transition-old(blog-results),
+  ::view-transition-new(blog-results) {
+    animation-duration: 400ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /*
+   * Slide-down disclosure: contact Viber `<details>` and desktop Resources menu.
+   * ~300ms, same easing as card press. Global reduced-motion collapses duration.
+   */
+  .slide-down {
+    interpolate-size: allow-keywords;
+  }
+
+  .slide-down::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      block-size 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      translate 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 300ms allow-discrete;
+  }
+
+  .slide-down[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .slide-down summary svg {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide-down-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide-down-panel.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  .slide-down-panel__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .slide-down-panel__surface {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+    transition:
+      opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide-down-panel.is-open .slide-down-panel__surface {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /*
+   * Interactive post cards (Resources indexes and the blog hub).
+   * Outer `.post-card` owns entrance; `.post-card__motion` owns hover/press
+   * so the two transforms do not overwrite each other. Details: docs/design/cards.md.
+   */
+  .post-card {
+    position: relative;
+    height: 100%;
+  }
+
+  .post-card__motion {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    transform-origin: center;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .post-card__link {
+    @apply underline-offset-4;
+  }
+
+  .post-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .post-card:hover .post-card__link,
+  .post-card__link:focus-visible {
+    @apply text-accent underline;
+  }
+
+  .post-card:has(.post-card__link:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .post-card__link:focus-visible {
+    outline: none;
+  }
+
+  .post-card__media {
+    overflow: hidden;
+  }
+
+  .post-card__media img {
+    transform-origin: center;
+    transition: transform 520ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .post-card:hover .post-card__motion {
+      transform: translateY(-2px) scale(0.985);
+    }
+
+    .post-card:hover .post-card__media img {
+      transform: scale(1.04);
+    }
+  }
+
+  .post-card:active .post-card__motion {
+    transform: scale(0.96);
+    transition-duration: 100ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-card:hover .post-card__motion,
+    .post-card:active .post-card__motion {
+      transform: none;
+    }
+
+    .post-card:hover .post-card__media img {
+      transform: none;
+    }
+  }
+
+  /*
+   * Entrance only when JS marked the document before paint.
+   * Without JS, cards stay fully visible (principle 7).
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html.js .post-card[data-card-enter]:not(.is-in) {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    html.js .post-card[data-card-enter].is-in {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--enter-delay, 0ms);
+    }
   }
 }

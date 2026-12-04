@@ -1,0 +1,102 @@
+---
+import { render } from 'astro:content';
+import Container from '../components/ui/Container.astro';
+import { localizePath, useTranslations, type UiKey } from '../i18n/ui';
+import MainLayout from '../layouts/MainLayout.astro';
+import {
+  getPostAlternates,
+  getPostIndexPath,
+  getPostLocale,
+  getPostType,
+  type Post,
+} from '../lib/posts';
+import { formatDate, toIsoDate } from '../utils/date';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const locale = getPostLocale(post);
+const type = getPostType(post);
+const t = useTranslations(locale);
+const { title, description, image, pubDate, updatedDate } = post.data;
+const { Content } = await render(post);
+const alternates = await getPostAlternates(post);
+const sectionTitleKey = `${type}.title` as UiKey;
+const coverAlt = title ?? t(sectionTitleKey);
+const seoImage = image ? { src: image, alt: coverAlt } : undefined;
+---
+
+<MainLayout
+  title={title}
+  description={description}
+  type="article"
+  image={seoImage}
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  alternates={alternates}
+  tone="cream"
+>
+  <article>
+    <header class="bg-primary-700">
+      <Container width="reading" class="pt-16 sm:pt-24">
+        <div class:list={[image ? 'post-hero--with-cover' : 'pb-16 sm:pb-24']}>
+          <p class="text-sm">
+            <a
+              href={localizePath(locale, getPostIndexPath(type))}
+              class="text-secondary hover:text-white focus-visible:outline-white font-medium"
+            >
+              {t(sectionTitleKey)}
+            </a>
+          </p>
+          <h1 class="mt-3 text-white">{title}</h1>
+          {(pubDate || updatedDate) && (
+            <p class="mt-4 text-sm text-white">
+              {pubDate && (
+                <>
+                  {t('article.published')}{' '}
+                  <time datetime={toIsoDate(pubDate)}>{formatDate(pubDate, locale)}</time>
+                </>
+              )}
+              {pubDate && updatedDate && <> &middot; </>}
+              {updatedDate && (
+                <>
+                  {t('article.updated')}{' '}
+                  <time datetime={toIsoDate(updatedDate)}>{formatDate(updatedDate, locale)}</time>
+                </>
+              )}
+            </p>
+          )}
+        </div>
+      </Container>
+    </header>
+
+    {
+      image && (
+        <Container width="reading">
+          <figure class="post-cover">
+            <img
+              src={image}
+              alt={coverAlt}
+              width={1472}
+              height={828}
+              class="rounded-card size-full object-cover"
+              loading="eager"
+              decoding="async"
+            />
+          </figure>
+        </Container>
+      )
+    }
+
+    <Container
+      width="reading"
+      class:list={[image ? 'pt-10 pb-12 sm:pt-12 sm:pb-16' : 'py-12 sm:py-16']}
+    >
+      <div class="prose-content">
+        <Content />
+      </div>
+    </Container>
+  </article>
+</MainLayout>

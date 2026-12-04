@@ -1,0 +1,186 @@
+---
+import ArticleCard from '../components/common/ArticleCard.astro';
+import Container from '../components/ui/Container.astro';
+import { getLocale, useTranslations, type UiKey } from '../i18n/ui';
+import MainLayout from '../layouts/MainLayout.astro';
+import {
+  getAllPublishedPostsForLocale,
+  getPostType,
+  getPostUrl,
+  getPublishedPosts,
+  type PostType,
+} from '../lib/posts';
+import { formatDate, toIsoDate } from '../utils/date';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const allPosts = await getAllPublishedPostsForLocale(locale);
+const newsPosts = await getPublishedPosts(locale, 'news-and-updates');
+const featured = newsPosts[0];
+const gridPosts = featured ? allPosts.filter((post) => post.id !== featured.id) : allPosts;
+
+const filters: { id: 'all' | PostType; labelKey: UiKey }[] = [
+  { id: 'all', labelKey: 'blog.all' },
+  { id: 'articles', labelKey: 'articles.title' },
+  { id: 'patient-testimonials', labelKey: 'patient-testimonials.title' },
+  { id: 'news-and-updates', labelKey: 'news-and-updates.title' },
+];
+---
+
+<MainLayout title={t('blog.title')} description={t('blog.description')} tone="cream">
+  <Container class="py-12 sm:py-16">
+    <h1>{t('blog.title')}</h1>
+    <p class="text-ink-muted mt-4 max-w-2xl text-lg">{t('blog.lead')}</p>
+
+    <div
+      class="mt-8 flex flex-wrap gap-2"
+      role="group"
+      aria-label={t('blog.filters')}
+      data-blog-filters
+    >
+      {
+        filters.map((filter, index) => (
+          <button
+            type="button"
+            class:list={[
+              'rounded-full border px-4 py-2 text-sm font-medium',
+              index === 0
+                ? 'bg-primary-700 border-primary-700 text-white'
+                : 'border-border bg-surface text-ink hover:border-primary-700',
+            ]}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            data-blog-filter={filter.id}
+          >
+            {t(filter.labelKey)}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 flex flex-col gap-10" data-blog-results>
+      {
+        featured && (
+          <article
+            class="post-card"
+            data-blog-featured
+            data-post-type="news-and-updates"
+            data-card-enter
+          >
+            <div class="post-card__motion border-border bg-surface rounded-card shadow-card border">
+              <div class="grid lg:grid-cols-2">
+                {featured.data.image ? (
+                  <div class="post-card__media bg-surface-muted aspect-video lg:aspect-auto lg:min-h-72">
+                    <img
+                      src={featured.data.image}
+                      alt={featured.data.title ?? ''}
+                      class="size-full object-cover"
+                      loading="eager"
+                    />
+                  </div>
+                ) : (
+                  <div class="bg-surface-muted hidden lg:block" aria-hidden="true" />
+                )}
+                <div class="flex flex-col justify-center p-6 sm:p-8">
+                  <p class="text-ink-muted text-sm font-medium">{t('news-and-updates.title')}</p>
+                  {featured.data.pubDate && (
+                    <time
+                      datetime={toIsoDate(featured.data.pubDate)}
+                      class="text-ink-muted mt-2 text-sm"
+                    >
+                      {formatDate(featured.data.pubDate, locale)}
+                    </time>
+                  )}
+                  <h2 class:list={['text-2xl', featured.data.pubDate ? 'mt-2' : 'mt-3']}>
+                    <a href={getPostUrl(featured)} class="post-card__link">
+                      {featured.data.title}
+                    </a>
+                  </h2>
+                  {featured.data.description && (
+                    <p class="text-ink-muted mt-3">{featured.data.description}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        )
+      }
+
+      {
+        gridPosts.length > 0 ? (
+          <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3" data-blog-grid>
+            {gridPosts.map((post) => (
+              <li data-post-type={getPostType(post)}>
+                <ArticleCard post={post} headingLevel="h3" enter />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          !featured && <p class="text-ink-muted">{t('blog.empty')}</p>
+        )
+      }
+
+      <p class="text-ink-muted hidden" data-blog-empty>
+        {t('blog.empty')}
+      </p>
+    </div>
+  </Container>
+</MainLayout>
+
+<script>
+  import '../scripts/card-entrance';
+
+  const filterGroup = document.querySelector<HTMLElement>('[data-blog-filters]');
+  if (filterGroup) {
+    const buttons = filterGroup.querySelectorAll<HTMLButtonElement>('[data-blog-filter]');
+    const featured = document.querySelector<HTMLElement>('[data-blog-featured]');
+    const gridItems = document.querySelectorAll<HTMLElement>('[data-blog-grid] > li');
+    const empty = document.querySelector<HTMLElement>('[data-blog-empty]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const activeClasses = ['bg-primary-700', 'border-primary-700', 'text-white'];
+    const inactiveClasses = ['border-border', 'bg-surface', 'text-ink', 'hover:border-primary-700'];
+
+    function applyFilter(filter: string) {
+      buttons.forEach((button) => {
+        const active = button.dataset.blogFilter === filter;
+        button.setAttribute('aria-pressed', String(active));
+        activeClasses.forEach((cls) => button.classList.toggle(cls, active));
+        inactiveClasses.forEach((cls) => button.classList.toggle(cls, !active));
+      });
+
+      const showFeatured =
+        Boolean(featured) && (filter === 'all' || filter === 'news-and-updates');
+      featured?.classList.toggle('hidden', !showFeatured);
+
+      let visibleCount = showFeatured ? 1 : 0;
+      gridItems.forEach((item) => {
+        const type = item.dataset.postType;
+        const show = filter === 'all' || type === filter;
+        item.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
+      });
+
+      empty?.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function setFilter(filter: string) {
+      if (reduceMotion.matches || typeof document.startViewTransition !== 'function') {
+        applyFilter(filter);
+        return;
+      }
+
+      document.activeViewTransition?.skipTransition();
+      document.startViewTransition(() => {
+        applyFilter(filter);
+      });
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.blogFilter;
+        if (filter) setFilter(filter);
+      });
+    });
+  }
+</script>

@@ -1,28 +1,52 @@
 ---
-import { getArticleLocale, getArticleUrl, type Article } from '../../lib/articles';
+import { getLocale, useTranslations, type UiKey } from '../../i18n/ui';
+import { getPostLocale, getPostType, getPostUrl, type Post } from '../../lib/posts';
 import { formatDate, toIsoDate } from '../../utils/date';
 
 interface Props {
-  article: Article;
+  post: Post;
   headingLevel?: 'h2' | 'h3';
+  /** Play the once-only viewport entrance (Resources indexes). Off on the home marquee. */
+  enter?: boolean;
 }
 
-const { article, headingLevel: Heading = 'h2' } = Astro.props;
-const { title, description, pubDate } = article.data;
+const { post, headingLevel: Heading = 'h2', enter = false } = Astro.props;
+const { title, description, image, pubDate } = post.data;
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const type = getPostType(post);
+const typeLabelKey = `${type}.title` as UiKey;
 ---
 
-<article class="border-border bg-surface rounded-card shadow-card flex h-full flex-col border p-6">
-  {
-    pubDate && (
-      <time datetime={toIsoDate(pubDate)} class="text-ink-muted text-sm">
-        {formatDate(pubDate, getArticleLocale(article))}
-      </time>
-    )
-  }
-  <Heading class:list={['text-xl', pubDate && 'mt-2']}>
-    <a href={getArticleUrl(article)} class="hover:text-accent underline-offset-4 hover:underline">
-      {title}
-    </a>
-  </Heading>
-  {description && <p class="text-ink-muted mt-3">{description}</p>}
+<article class="post-card" data-card-enter={enter ? '' : undefined}>
+  <div class="post-card__motion border-border bg-surface rounded-card shadow-card border">
+    {
+      image && (
+        <div class="post-card__media bg-surface-muted aspect-video">
+          <img
+            src={image}
+            alt={title ?? ''}
+            class="size-full object-cover"
+            loading="lazy"
+          />
+        </div>
+      )
+    }
+    <div class="flex flex-1 flex-col p-6">
+      <p class="text-ink-muted text-sm font-medium">{t(typeLabelKey)}</p>
+      {
+        pubDate && (
+          <time datetime={toIsoDate(pubDate)} class="text-ink-muted mt-2 text-sm">
+            {formatDate(pubDate, getPostLocale(post))}
+          </time>
+        )
+      }
+      <Heading class:list={['text-xl', pubDate ? 'mt-2' : 'mt-3']}>
+        <a href={getPostUrl(post)} class="post-card__link">
+          {title}
+        </a>
+      </Heading>
+      {description && <p class="text-ink-muted mt-3">{description}</p>}
+    </div>
+  </div>
 </article>

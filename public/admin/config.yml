@@ -1,4 +1,4 @@
-# Article editor for /admin. Field names must match src/content.config.ts.
+# Post editor for /admin. Field names must match src/content.config.ts.
 # No secrets belong in this file. Login uses Netlify's GitHub OAuth provider.
 # Do not switch the backend to git-gateway.
 
@@ -12,8 +12,8 @@ backend:
 
 publish_mode: simple
 
-media_folder: /public/images/articles
-public_folder: /images/articles
+media_folder: /public/images/posts
+public_folder: /images/posts
 
 slug:
   encoding: ascii
@@ -21,15 +21,17 @@ slug:
   lowercase: true
 
 collections:
-  - name: articles_en
-    label: English articles
-    label_singular: English article
-    folder: /src/content/articles/en
+  - name: posts_en
+    label: English posts
+    label_singular: English post
+    folder: /src/content/posts/en
     create: true
     extension: md
     format: yaml-frontmatter
-    preview_path: /articles/{{slug}}/
-    slug: &article_slug
+    path: '{{type}}/{{slug}}'
+    preview_path: '/{{type}}/{{slug}}/'
+    aliases_field: false
+    slug: &post_slug
       editable: [create]
       hint: >-
         Lowercase English words with hyphens, such as hip-replacement.
@@ -37,7 +39,21 @@ collections:
       pattern:
         - "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         - Use lowercase English letters, numbers, and hyphens.
-    fields: &article_fields
+    fields: &post_fields
+      - label: Type
+        name: type
+        widget: select
+        required: true
+        default: articles
+        dropdown_threshold: 2
+        options:
+          - label: Articles
+            value: articles
+          - label: Patient Testimonials
+            value: patient-testimonials
+          - label: News & Updates
+            value: news-and-updates
+        hint: Chooses which section of the website this post appears in.
       - label: Title
         name: title
         widget: string
@@ -46,7 +62,14 @@ collections:
         name: description
         widget: text
         required: true
-        hint: One or two sentences for the article list and search results.
+        hint: One or two sentences for the list page and search results.
+      - label: Image
+        name: image
+        widget: image
+        required: true
+        hint: >-
+          The photo for this post. Resize it before uploading, because large files
+          use the site's bandwidth.
       - label: Publication date
         name: pubDate
         widget: datetime
@@ -57,7 +80,7 @@ collections:
         widget: datetime
         type: date
         required: false
-        hint: Set this when the article is materially revised.
+        hint: Set this when the post is materially revised.
       - label: Hide on the website
         name: draft
         widget: boolean
@@ -73,13 +96,15 @@ collections:
           uploading, because large files use the site's bandwidth. Do not start
           with a heading; the title is already the page heading.
 
-  - name: articles_my
-    label: Myanmar articles
-    label_singular: Myanmar article
-    folder: /src/content/articles/my
+  - name: posts_my
+    label: Myanmar posts
+    label_singular: Myanmar post
+    folder: /src/content/posts/my
     create: true
     extension: md
     format: yaml-frontmatter
-    preview_path: /my/articles/{{slug}}/
-    slug: *article_slug
-    fields: *article_fields
+    path: '{{type}}/{{slug}}'
+    preview_path: '/my/{{type}}/{{slug}}/'
+    aliases_field: false
+    slug: *post_slug
+    fields: *post_fields

@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary';
+type Variant = 'primary' | 'secondary' | 'gold';
 type Size = 'md' | 'lg';
 
 type CommonProps = {
@@ -16,11 +16,12 @@ type Props =
 const { variant = 'primary', size = 'md', class: className, ...attrs } = Astro.props;
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary-700 text-white hover:bg-accent',
-  secondary: 'border border-border bg-surface text-ink hover:bg-surface-muted',
+  primary: 'rounded-control bg-primary-700 text-white hover:bg-accent',
+  secondary: 'rounded-control border border-border bg-surface text-ink hover:bg-surface-muted',
+  gold: 'rounded-full bg-secondary text-ink hover:bg-secondary-600',
 };
 
 const sizes: Record<Size, string> = {

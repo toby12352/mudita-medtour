@@ -6,11 +6,9 @@ These principles come from how established health publishers (NHS, Mayo Clinic) 
 
 ## 1. Information first
 
-The content is the product. Typography and spacing do most of the work. Decoration, imagery, and motion support reading; they never compete with it.
+The content is the product. Typography and spacing do most of the work. Decoration, imagery, and motion support reading; they never compete with it. Vertical gaps follow the scale in [layout.md](layout.md#vertical-rhythm): related items sit closer than unrelated ones, and each gap has one owner so pads do not stack.
 
-The one exception is the home welcome banner: a still illustration may fill the first screen to make it feel calm and welcoming. The text sits beside or below it on a solid panel, never on the picture. It carries no meaning of its own and does not open the door to full-screen photos, search boxes, or carousels.
-
-The one moving element is the hospital logo strip below the banner: a single row of logos drifting slowly, paused on hover and focus, still under reduced motion. It names hospitals; it is not a slideshow, a rating carousel, or an advertisement, and it is not repeated on other pages.
+The home page opens with a calm cream hero: a centered title, the Burmese slogan, a gold action button, and a scrolling row of hospital logos. Below the logos, still in the cream band, one framed brand graphic (`HomeBanner`) is allowed; it is decoration and contact summary, not proof of a hospital or an outcome. After how-it-works, a patient testimonials band may scroll the newest cards when there are more than three. Continuous motion is limited to the hospital logo loop and the testimonials loop: each pauses on hover and keyboard focus, and under reduced motion becomes a still layout. Resource listing cards and contact channel rows may use brief hover and press motion; listing cards may also use once-only entrance (see [cards.md](cards.md#interaction-and-motion)). Blog hub category pills share that hover and press, and changing a filter may crossfade the results block; under reduced motion the swap is instant. The desktop Resources menu and the contact Viber list may use a short slide-down open and close; under reduced motion both are instant. The mobile staggered menu may use a short open/close stagger (underlays, panel, and labels); under reduced motion it opens and closes instantly. Reading content does not depend on that island; from `lg` the main links are in the HTML. No illustration, full-screen photo, search box, or rating carousel.
 
 ## 2. One clear next step
 
@@ -32,7 +30,7 @@ Do not use the patterns that make health sites feel like sales funnels:
 - Rating carousels, countdowns, or "only N spots left"
 - Sticky inquiry bars, chat pop-ups, or exit-intent overlays
 - Advertising or product promotions next to clinical content
-- Stock photography presented as real patients, doctors, or facilities
+- Stock photography presented as real patients, doctors, or facilities (the home brand banner below the logos is the one exception; it is not evidence of a hospital visit or outcome)
 
 ## 6. Accessible by default
 

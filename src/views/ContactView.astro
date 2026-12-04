@@ -15,24 +15,27 @@ const channelCopy: Record<ContactChannelId, { name: UiKey; action: UiKey }> = {
   messenger: { name: 'contact.messenger', action: 'contact.messengerAction' },
   facebook: { name: 'contact.facebook', action: 'contact.facebookAction' },
 };
+
+const channelRowClass =
+  'pressable group rounded-card border-border bg-surface shadow-card flex items-center gap-4 border p-4 sm:p-5';
 ---
 
-<MainLayout title={t('contact.title')} description={t('contact.description')}>
+<MainLayout title={t('contact.title')} description={t('contact.description')} tone="cream">
   <Container width="reading" class="py-12 sm:py-16">
     <h1>{t('contact.title')}</h1>
     <p class="text-ink-muted mt-4 text-lg">{t('contact.lead')}</p>
 
-    <ul aria-label={t('contact.channels')} class="mt-10 flex flex-col gap-4">
+    <ul aria-label={t('contact.channels')} class="mt-10 flex flex-col gap-6">
       {contactChannels.map((channel) =>
         channel.id === 'viber' ? (
           <li>
-            <details class="group/viber rounded-card border-border bg-surface border">
-              <summary class="group/row rounded-card hover:bg-surface-muted flex cursor-pointer list-none items-center gap-4 p-4 group-open/viber:rounded-b-none sm:p-5 [&::-webkit-details-marker]:hidden">
-                <span class="rounded-control bg-surface-muted text-primary-700 group-hover/row:bg-surface inline-flex size-11 shrink-0 items-center justify-center">
+            <details class="pressable slide-down group/viber rounded-card border-border bg-surface shadow-card border">
+              <summary class="group/row rounded-card flex cursor-pointer list-none items-center gap-4 p-4 group-open/viber:rounded-b-none sm:p-5 [&::-webkit-details-marker]:hidden">
+                <span class="rounded-control bg-surface-muted text-primary-700 inline-flex size-11 shrink-0 items-center justify-center">
                   <BrandIcon name={channel.id} class="size-6" />
                 </span>
                 <span class="flex min-w-0 flex-1 flex-col">
-                  <span class="text-ink group-hover/row:text-accent font-semibold">
+                  <span class="row-label text-ink group-hover/row:text-accent">
                     {t(channelCopy[channel.id].name)}
                   </span>
                   <span class="text-ink-muted break-words">{t('contact.viberValue')}</span>
@@ -64,13 +67,13 @@ const channelCopy: Record<ContactChannelId, { name: UiKey; action: UiKey }> = {
             <a
               href={channel.href}
               data-app-href={channel.appHref}
-              class="group rounded-card border-border bg-surface hover:bg-surface-muted flex items-center gap-4 border p-4 sm:p-5"
+              class={channelRowClass}
             >
-              <span class="rounded-control bg-surface-muted text-primary-700 group-hover:bg-surface inline-flex size-11 shrink-0 items-center justify-center">
+              <span class="rounded-control bg-surface-muted text-primary-700 inline-flex size-11 shrink-0 items-center justify-center">
                 <BrandIcon name={channel.id} class="size-6" />
               </span>
               <span class="flex min-w-0 flex-1 flex-col">
-                <span class="text-ink group-hover:text-accent font-semibold">
+                <span class="row-label text-ink group-hover:text-accent">
                   {t(channelCopy[channel.id].name)}
                 </span>
                 <span class="text-ink-muted break-words" dir="ltr" translate="no">

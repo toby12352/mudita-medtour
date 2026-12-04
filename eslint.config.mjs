@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['dist/', '.astro/', 'node_modules/', '.netlify/'],
+    ignores: ['dist/', '.astro/', 'node_modules/', '.netlify/', 'src/components/home/LogoLoop.jsx'],
   },
   ...tseslint.configs.recommended,
   ...eslintPluginAstro.configs.recommended,

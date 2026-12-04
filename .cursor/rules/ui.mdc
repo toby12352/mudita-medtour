@@ -10,18 +10,20 @@ Details: `docs/design/` (read the topic file you are changing).
 
 ## Tokens
 - Color by role: `bg-surface`, `bg-surface-muted`, `text-ink`, `text-ink-muted`, `border-border`, `bg-primary-700`, `text-primary-700`, `hover:text-accent`, `hover:bg-accent`.
-- Accent (crimson) only for hover, focus, and current state. Secondary gold (`bg-secondary-50/100`, `border-secondary`) only as a background behind dark text or a decorative bar; never text, outlines, or buttons.
-- Radius `rounded-control` (controls) and `rounded-card` (cards). Shadow `shadow-card` only on cards.
+- Accent (crimson) only for hover, focus, and current state. Secondary gold (`bg-secondary-50/100`, `border-secondary`) as a background behind dark text or a decorative bar; the gold button (`bg-secondary`, `hover:bg-secondary-600`, `text-ink`) is the one button fill that uses it.
+- Radius `rounded-control` (controls) and `rounded-card` (cards). Gold buttons use `rounded-full`. Shadow `shadow-card` only on cards.
 - No hex, `rgb()`, arbitrary values (`bg-[#...]`, `text-[17px]`), or raw palette colors (`bg-blue-600`, `text-gray-500`).
 
 ## Typography
-- Use `h1`-`h3` elements and their base styles; do not restyle per page. One `h1` per page, no skipped levels.
+- Use `h1`-`h3` elements and their base styles; do not restyle per page except the home hero display title. One `h1` per page, no skipped levels.
+- Serif (`font-serif`) for headings and row labels; sans (`font-sans`) for body and interface. Headings and `th[scope="row"]` get serif from the base layer; other row labels use `.row-label`. Do not set `font-serif` or `font-sans` on individual pages when those rules already apply.
 - Body text at least `text-base`; `text-sm` only for metadata.
 - Long text in `<Container width="reading">`; article bodies in `.prose-content`.
+- Do not italicize Myanmar text.
 
 ## Layout
 - Use `Container` for width and padding, never hand-written `mx-auto max-w-* px-*`.
-- Mobile first; Tailwind default breakpoints only. Sections `py-16`, grids `gap-6`.
+- Mobile first; Tailwind default breakpoints only. Spacing roles: page inset `py-12 sm:py-16`, stacked home bands `py-16`, hero / non-stacked band `py-16 sm:py-24`, card grids `gap-8`, heading-to-content `mt-8`–`mt-10`, title-to-lead `mt-4`–`mt-6`. One owner per gap (do not stack pads). Details: `docs/design/layout.md#vertical-rhythm`.
 - Prefer logical utilities: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`, `border-s`.
 - No fixed heights on text; no horizontal scroll at 320px.
 
@@ -35,20 +37,21 @@ Details: `docs/design/` (read the topic file you are changing).
 <Button href="/articles/" variant="secondary">View all</Button>
 ```
 - At most one `variant="primary"` per view. Labels start with a verb.
-- `Button href` only when a link is the view's single main action. The home welcome banner's "Read articles" is the current case; see `docs/design/buttons.md`.
-- Only `primary` and `secondary` variants exist; do not add one-off button styles.
+- `Button href` only when a link is the view's single main action. The gold "Read articles" button in the home hero is the current case; see `docs/design/buttons.md`.
+- Variants are `primary`, `secondary`, and `gold`; do not add one-off button styles.
 
 ## Cards
-- Cards only on listing and hub pages, inside `<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">`.
-- The heading link is the only control. No wrapping `<a>` around the card, no `after:absolute after:inset-0` overlay.
-- Pass the correct `headingLevel` for the page outline.
+- Cards only on listing and hub pages, inside `<ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">`.
+- Use `ArticleCard` (image when set, type label, date, title, description) with `.post-card` / `.post-card__motion` / `.post-card__link`. The heading `<a>` is the only control; stretch it with `.post-card__link::after`. Do not wrap the card in a second `<a>`.
+- Pass the correct `headingLevel` for the page outline. Resources indexes pass `enter` for the once-only viewport entrance; the home testimonials band does not.
+- The blog hub (`BlogView`) adds a full-width featured news band with the same hit area and motion; its grid uses `ArticleCard`. Details: `docs/design/cards.md`.
 
 ## Logo
 - Only in the header (and the favicon/share image via `Seo`), not the footer, from `assets/logo/logo.jpg` with `<Image>`; alt is `site.name`. Details: `docs/design/navigation.md#logo`.
-- No text wordmark, tagline, rating, or trust badge beside it. Do not crop, recolor, or stretch it, or use it as a hero.
+- No text wordmark, tagline, rating, or trust badge beside it. Do not crop, recolor, or stretch it, or use it as a hero. Header size is `size-12`.
 
 ## Footer
-- One slim `bg-primary-700` bar: copyright at the start, then Line, Viber, Messenger, Facebook icon links from `socialLinks` in `src/lib/site.ts`. No logo, no repeated navigation, no other networks.
+- One slim `bg-primary-700` bar: copyright at the start, then Line, Viber, Messenger, Facebook icon links from `socialLinks` in `src/lib/site.ts`. No logo, no repeated navigation, no other networks. No top margin; the page's bottom padding is the gap above it.
 - Icon links are `size-11` with `sr-only` names; white, `hover:text-secondary`, `focus-visible:outline-white`. Viber's icon opens a `<details>` list of numbers (`ViberNumbers`) above it. Details: `docs/design/navigation.md#footer`.
 
 ## Accessibility
@@ -56,16 +59,27 @@ Details: `docs/design/` (read the topic file you are changing).
 - Touch targets at least 44px (`size-11` for icon buttons); icon-only controls need `sr-only` text.
 - Do not convey meaning by color alone. Sections with headings use `aria-labelledby`.
 
-## Home banner illustration
-- `Skyline` (`src/components/home/Skyline.astro`) is home-only: the decorative `<Picture>` (`alt=""`, `priority`). Below `lg` the banner fills the first screen (`min-h-first-screen`); from `lg` its height follows the picture's 16:10 shape, never the screen height, so the image is not enlarged. Keep `sizes` equal to the drawn width. Text sits on the gold panel beside it (from `lg`) or below it, never on the picture. The panel opens with `site.slogan` (Burmese on both locales, `lang="my"`); show the slogan nowhere else. Details: `docs/design/layout.md#home-welcome-banner`.
+## Post page
+- `PostView` for every post type: `tone="cream"` under a full-bleed `bg-primary-700` hero with the section link (`text-secondary`, hover white, `focus-visible:outline-white`), white `h1` at the base scale, and white published/updated dates. When `image` is set, a 16:9 `.post-cover` straddles the hero and the cream body in the reading column (`object-cover`, `rounded-card`, eager). Without an image, skip the cover. Body Markdown stays in `.prose-content` in the same column. Details: `docs/design/layout.md#post-page`.
+
+## Home hero
+- Centered cream band in `HomeView`: `h1` (`home.heroTitle`), Burmese slogan (`site.slogan`, `lang="my"`, with a `<wbr />` after `ကျန်းမာစွာ`), gold `lg` button to articles, then `HeroHospitals`, then `HomeBanner`. Display type at `text-5xl sm:text-6xl lg:text-7xl` in `text-primary-700`. Show the slogan nowhere else. Details: `docs/design/layout.md#home-hero`.
+
+## Home banner
+- `HomeBanner` (`src/components/home/HomeBanner.astro`) sits below the hospital logos inside the cream hero. Full-bleed with `px-4 pt-16 pb-8 sm:pt-24 sm:pb-12` cream frame; the photo uses `.home-banner` for the large bottom-left corner. Alt is `home.banner.alt`. Not a link. Details: `docs/design/layout.md#home-banner`.
 
 ## Home how-it-works
-- `HowItWorks` (`src/components/home/HowItWorks.astro`) is home-only: an `<ol>` of six steps, not cards or links. One column with a dashed rail below `lg`, two rows of three from `lg`; never six in one row. Copy lives under `home.steps.*`. Details: `docs/design/layout.md#home-how-it-works-section`.
+- `HowItWorks` (`src/components/home/HowItWorks.astro`) is home-only: a cream (`bg-secondary-50`) two-column table of six steps at every width, descriptions in one `bg-primary-100` column, and a primary "Read patient testimonials" button. Below `sm`, the title and button span both columns so sentences wrap beside the names; from `sm`, title and button sit in the rose column only. Copy lives under `home.steps.*`. Details: `docs/design/layout.md#home-how-it-works-section`.
 
-## Home hospital strip
-- `HospitalStrip` (`src/components/home/HospitalStrip.astro`) is home-only, between the banner and `HowItWorks`: the same header as `HowItWorks` (centered `h2` `home.hospitals.title`, `bg-primary-700` bar, `text-lg` lead `home.hospitals.lead`) and one full-width row of logos drifting slowly (48s loop, CSS only, list rendered twice with the copy `aria-hidden`). It is the site's only moving element; do not copy it to other pages or add arrows, dots, or slides.
-- It pauses on hover and keyboard focus; there is no pause button, by the site owner's choice. Under reduced motion it is a still, wrapping row. Logos load `eager` with `fetchpriority="low"` so they are ready before they slide in.
-- Hospitals live in `src/lib/hospitals.ts` (name, trimmed logo from `assets/hospitals/`, optional `href`). No `href` means an unlinked image, never `href="#"`; with one, the logo links to the official site in a new tab, followed by an `sr-only` `common.opensInNewTab` label. Alt is the English hospital name. Accreditation claims in the lead still need a named body and a verification link once hospital pages exist. Details: `docs/design/layout.md#home-hospital-strip`.
+## Home testimonials
+- `HomeTestimonials` (`src/components/home/HomeTestimonials.astro`) follows how-it-works on cream (`bg-secondary-50`, stacked `py-16`): centered `patient-testimonials.title`, up to six `ArticleCard`s (`headingLevel="h3"`, same image card as the type indexes). Four to six posts use a full-bleed CSS marquee (pause on hover and focus, still grid under reduced motion, duplicate list `inert`); one to three stay in the usual card grid; none omits the section. No view-all link. Details: `docs/design/layout.md#home-testimonials-section`.
+
+## Home hospital logos
+- `HeroHospitals` (`src/components/home/HeroHospitals.astro`) sits below the hero text: centered `home.hospitals.title`, then a horizontal `LogoLoop` of logos from `src/lib/hospitals.ts`. Continuous motion is the logo loop and the home testimonials marquee (each pauses on hover and focus; still under reduced motion). The mobile staggered menu may use a short open/close stagger that is instant under reduced motion. No arrows or dots.
+- No `href` means an unlinked image, never `href="#"`; with one, the logo links to the official site in a new tab, with `common.opensInNewTab` in the accessible name. Alt is the English hospital name. Details: `docs/design/layout.md#home-hero`.
+
+## Resources indexes
+- Blog, Articles, Patient Testimonials, News & Updates, post pages, and the contact page pass `tone="cream"` to `MainLayout` so the page surface matches the home cream. Cards and contact channel rows stay `bg-surface`.
 
 ## Avoid
-Hero search boxes, carousels (the home hospital strip is the one exception), sticky inquiry bars, pop-ups, decorative animation, photos behind hero text, stock photos as real people or facilities, ads beside clinical content.
+Hero search boxes, rating carousels, sticky inquiry bars, pop-ups, decorative animation outside the home hospital logo loop, home testimonials marquee, resource card hover/press/entrance, blog filter pill hover/press and results crossfade, contact channel press, the desktop Resources and contact Viber slide-downs, and the mobile staggered menu open/close, photos behind hero text, stock photos as real people or facilities (except the one home brand banner below the logos), ads beside clinical content.

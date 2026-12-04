@@ -1,15 +1,15 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getArticlePaths, type Article } from '../../lib/articles';
-import ArticleView from '../../views/ArticleView.astro';
+import { getPostPaths, type Post } from '../../lib/posts';
+import PostView from '../../views/PostView.astro';
 
-export const getStaticPaths = (() => getArticlePaths('en')) satisfies GetStaticPaths;
+export const getStaticPaths = (() => getPostPaths('en', 'articles')) satisfies GetStaticPaths;
 
 interface Props {
-  article: Article;
+  post: Post;
 }
 
-const { article } = Astro.props;
+const { post } = Astro.props;
 ---
 
-<ArticleView article={article} />
+<PostView post={post} />

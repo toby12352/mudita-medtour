@@ -15,67 +15,97 @@ Horizontal padding is built in: `px-4 sm:px-6 lg:px-8`. Use `as="section"` or `a
 
 ## Breakpoints
 
-Tailwind defaults, mobile first: base styles for small screens, then `sm` (40rem), `md` (48rem), `lg` (64rem). Do not add custom breakpoints. `md` is where the header switches from the mobile menu to inline navigation.
+Tailwind defaults, mobile first: base styles for small screens, then `sm` (40rem), `md` (48rem), `lg` (64rem). Do not add custom breakpoints. `lg` is where the header switches from the mobile menu to centered inline navigation.
 
 ## Vertical rhythm
 
-Spacing uses Tailwind's default 0.25rem scale.
+Spacing uses Tailwind's default 0.25rem scale. Layout gaps sit on the 8px grid (Tailwind steps 2, 4, 6, 8, 10, 12, 16, 20, 24). Use `mt-3` (12px) only for a tight pair, such as the home hero title and slogan. Do not invent arbitrary values (`pt-[52px]`).
 
-| Context                     | Classes           |
-| --------------------------- | ----------------- |
-| Hero band                   | `py-16 sm:py-24`  |
-| Standard page section       | `py-16`           |
-| Page top (titles, articles) | `py-12 sm:py-16`  |
-| Heading to content          | `mt-8` to `mt-10` |
-| Title to lead paragraph     | `mt-4` to `mt-6`  |
-| Grid gap                    | `gap-6`           |
+These roles come from health and editorial spacing practice (NHS and GOV.UK responsive scales, NN/g proximity, an 8px editorial grid): related items sit closer than unrelated ones, and a gap grows as the relationship loosens.
 
-Separate full-width bands with `bg-surface-muted` and `border-border` borders rather than heavy shadows or color blocks. A hero or one featured band per page may use the gold highlight instead: `bg-secondary-50` with a `border-secondary` edge, keeping text in `ink` or `primary-700`.
+### Principles
 
-## Home welcome banner
+- **One scale.** Pick a role below; do not invent a size between steps.
+- **Proximity.** A title sits closer to its lead than two page sections sit to each other. Do not use the same gap for both.
+- **Outside is larger than inside.** Card padding stays `p-6` (24px). The gap between cards is `gap-8` (32px). A section pad is larger than both.
+- **One owner of each gap.** The space a reader sees is the sum of both sides. Do not pad the bottom of one block and also add a full section margin on the next. The footer has no `mt-*`; the page's own bottom padding is the gap above it.
+- **Mobile first, one step up from `sm`.** Phones use the smaller step. Do not tighten spacing on `/my/`; Myanmar text is taller.
+- **Space before chrome.** Separate bands with the section step and the existing muted background or hairline. Do not add a new background just to create a gap.
 
-The home page opens with an illustrated banner (`src/views/HomeView.astro`):
+### Roles
 
-- Below `lg` the section fills the first screen under the sticky header with `min-h-first-screen` (defined in `global.css` as `100svh` minus the 5.5rem + 1px header). `svh` keeps the bottom in view while mobile browser bars show. It is a minimum: longer translations make the banner taller instead of clipping.
-- Below `lg` it is a column: the illustration fills the space left above a text panel (at least `min-h-48`, `sm:min-h-72`). From `lg` it is two columns with the panel at the inline start: equal halves on large tablets, 2:3 (`xl:grid-cols-5`) on desktops.
-- From `lg` the banner is not full screen. An empty `lg:aspect-16/10` spacer in the picture column sets its height to the illustration's own shape (1585 × 992 is 16:10), so the whole picture shows uncropped and is never drawn larger than needed. Stretching it to the screen height made `cover` scale it by height, crop a third of it, and enlarge it up to 2x on Retina screens. If the text panel is taller, the row grows and the picture crops slightly at the sides. Use a spacer, not `aspect-ratio` on the grid item itself: a stretched item with a ratio widens past its track.
-- The text panel is `bg-secondary-50` with a `border-secondary` 4px bar against the picture (top below `lg`, inline end from `lg`) and the section's bottom edge. It holds the slogan, the `h1`, the lead paragraph, and the one primary button (full width below `sm`).
-- The slogan (`site.slogan` in `src/lib/site.ts`, "ကျန်းမာစွာအသက်ကြီးပါ") opens the panel in Burmese on both locales, with no translation: a `<p lang="my">` in `text-primary-700 font-medium text-lg sm:text-xl leading-normal`. It replaced the site name, which the header logo already shows directly above. It is a brand line, not the `h1`. Show it only here: not on the picture, beside the logo, in the footer, or on other pages. Padding `py-8 sm:py-12`, centered vertically.
-- `Skyline` (`src/components/home/Skyline.astro`) renders `assets/home/skyline.png` with `<Picture>` (AVIF and WebP, JPEG fallback, `priority` because it is the LCP image) and `alt=""`. It covers its column with `object-cover object-center`: the stupa, shrines, and reflection are in the middle of the picture, so narrow screens lose only the outer towers.
-- `sizes` describes the **drawn** width, not the column width: `(min-width: 80rem) 60vw, (min-width: 64rem) 60rem, 160vw`. With `cover`, a tall box draws the picture wider than the box, and a file chosen for the box width would be enlarged. Update `sizes` whenever the banner layout changes.
-- The source is 1585 × 992 px. Replace it with a master at least 2560px wide (same composition, subject centered) to keep it sharp on very large and high-density screens.
+| Context | Classes | Size (phone / from `sm`) |
+| ------- | ------- | ------------------------ |
+| Tight pair (title and slogan) | `mt-3` to `mt-4` | 12–16px |
+| Title to lead paragraph | `mt-4` to `mt-6` | 16–24px |
+| Heading to the content it introduces | `mt-8` to `mt-10` | 32–40px |
+| Subsection inside one band | `mt-12 sm:mt-16` or `pt-12 sm:pt-16` | 48 / 64px |
+| Page inset (listings, articles, contact) | `py-12 sm:py-16` | 48 / 64px |
+| Hero and a band that is not stacked on an equal pad | `py-16 sm:py-24` | 64 / 96px |
+| Stacked home bands (how-it-works, testimonials) | `py-16` | 64px each side; join is 128px |
+| Card grid gap | `gap-8` | 32px |
+| Article `h2` in `.prose-content` | `mt-12 sm:mt-16` | 48 / 64px |
+| Article `h3` in `.prose-content` | `mt-8 sm:mt-10` | 32 / 40px |
+| Article paragraphs in `.prose-content` | `mt-5` | 20px |
 
-Do not reuse the banner image on other pages, put text on the picture, add a scrim, or animate it.
+Stacked home bands stay at `py-16`. Do not also add `sm:py-24` on both, or the join becomes 192px.
 
-## Home hospital strip
+Separate full-width bands with `bg-surface-muted` and `border-border` borders rather than heavy shadows or color blocks. A hero or one featured band per page may use the gold highlight instead: `bg-secondary-50` with a `border-secondary` edge, keeping text in `ink` or `primary-700`. The home page, the four Resources indexes (Blog, Articles, Patient Testimonials, News & Updates), the contact page, and individual post pages use cream (`bg-secondary-50`) as the page surface under the header; cards stay `bg-surface` on top of it.
 
-Between the welcome banner and the how-it-works section sits a band of Thai hospital logos (`src/components/home/HospitalStrip.astro`). Patients recognize these names; seeing them early answers "which hospitals?" before the process is explained. The logos form a quiet logo cloud, not a slideshow: no boxes, arrows, dots, or captions.
+## Home hero
 
-- A white band (`bg-surface`, `border-border` bottom edge) between the gold banner and the muted how-it-works band, a standard `py-16` section.
-- The header matches the how-it-works section: a centered `h2` (`home.hospitals.title`, "Featured Hospital Partners"), a short `bg-primary-700` bar (`h-0.5 w-12`, `mt-4`), and a one-sentence `text-lg text-ink-muted` lead (`home.hospitals.lead`, `mt-6`, `max-w-2xl`). The logo row starts `mt-12` below the lead.
-- Open item (principle 4): the heading and lead call the hospitals partners and describe them as internationally accredited and ISO-certified. The site owner chose this wording. When hospital pages exist, name each accrediting body (for example JCI) and link to where the accreditation can be verified.
-- Logos are one full-viewport row at `h-10 sm:h-12`, natural width, `gap-x-16`, in their own colors. The source files in `assets/hospitals/` are trimmed to their artwork so equal height means equal visual size. Replace a logo with a larger master if it looks soft on Retina screens (Vejthani and Kluaynamthai are about 60px tall).
-- Motion: the list is rendered twice and the track moves by half its width in 48 seconds, linear and endless, toward the inline start (reversed for right-to-left). The edges fade with a CSS mask so logos glide in and out rather than appearing at a hard edge. The second copy is `aria-hidden`, and its links (when there are any) are out of the tab order.
-- Pausing: hover or keyboard focus stops the row. There is no pause button, at the site owner's request. This falls short of WCAG 2.2.2 (a way to pause motion over five seconds) for touch users, who can only stop it through their device's reduced-motion setting. Add a pause control back if the site is audited against WCAG.
-- Reduced motion: no animation, no edge fade, no duplicate. The logos wrap as a centered still row with tighter gaps (two per row on phones). The global reduced-motion rule alone would freeze the track off-center, so the component switches layout instead.
-- Logos load `eager` with `fetchpriority="low"`, an exception to the lazy-loading rule below: lazy images inside the clipped, moving track started loading only once they were already on screen.
-- Data: `src/lib/hospitals.ts` lists each hospital's official English name (also its alt text on both locales), logo, and an optional `href`. Without `href` the logo is an image, not a link. With one, it becomes a link to the hospital's official site in a new tab (`rel="noopener noreferrer"`) with a 44px-high hit area. All seven hospitals have an `href`.
-- Each link ends with a hidden `sr-only` label, `common.opensInNewTab` ("(opens in a new tab)"), so screen readers announce the new tab. The logo shows no icon. The link's accessible name is the hospital name plus that label.
+The home page opens with a centered cream hero (`src/views/HomeView.astro`), shared with the sticky header's `bg-secondary-50`:
 
-This is the only moving element on the site. Do not copy the strip to other pages, add more marquees, or turn it into a slideshow.
+- A single column: large centered title, Burmese slogan, gold button, then the hospital logo block. No illustration, search box, or photo behind the text.
+- Padding `pt-16 sm:pt-24 pb-0` on the text block; the logo block owns the gap below the button. No bottom border: the cream continues into the how-it-works band.
+- The `h1` is `home.heroTitle` ("Medical Tourism" / "ဆေးကုသရေး ခရီးသွားလုပ်ငန်း"), in `font-serif`, `text-primary-700`, `text-5xl sm:text-6xl lg:text-7xl`, `font-normal`. On `/my/` the Latin serif has no Burmese glyphs, so Noto Serif Myanmar renders the title at the same size with `leading-normal`.
+- The slogan (`site.slogan` in `src/lib/site.ts`, "ကျန်းမာစွာအသက်ကြီးပါ") sits under the title on both locales as a `<p lang="my">` at the same display size, `font-serif`, `text-primary-700`, `leading-normal`. A `<wbr />` after `ကျန်းမာစွာ` lets it wrap at 320px. Do not italicize it. Show the slogan only here: not beside the logo, in the footer, or on other pages.
+- One gold `lg` button (`home.readArticles`) links to the articles index, with a decorative trailing arrow (`aria-hidden`). The site description stays in page metadata; it is not shown in the hero.
+- Hospital logos sit below the text via `HeroHospitals` (`src/components/home/HeroHospitals.astro`): a centered uppercase `home.hospitals.title` label on its own row, then a horizontal `LogoLoop` (`src/components/home/LogoLoop.jsx`) of the seven Thai hospital logos from `src/lib/hospitals.ts`. The logo loop and the home testimonials loop are the page's moving elements: each pauses on hover and keyboard focus; under `prefers-reduced-motion` a still layout replaces it. Same links, English alt text, and `common.opensInNewTab` treatment as before. Loop logos are 40px tall. The longer accreditation lead (`home.hospitals.lead`) is not shown on the homepage until hospital pages can back the claims. The block uses `pt-16 sm:pt-24` only (the gap from the button); bottom cream space comes from the banner frame below.
+
+## Home banner
+
+Below the hospital logos, still inside the cream hero, `HomeBanner` (`src/components/home/HomeBanner.astro`) shows the brand collage from `assets/home/banner.jpg`:
+
+- Full viewport width: no `Container` / `max-w-page`. The cream `bg-secondary-50` band is the frame: `px-4` on the sides, `pt-16 sm:pt-24` above (the gap from the logos), and `pb-8 sm:pb-12` below (frame only; How it works owns the next band's top pad).
+- The photo uses Astro `<Image>` at full frame width with `h-auto`; the whole artwork stays visible. Only the corners clip. It is not a link. `loading="lazy"` because the hero title is the first screen. Alt text is `home.banner.alt` in both locales (site name, Thailand care banner, slogan, phones, and email as shown in the file).
+- Corner shape lives in `.home-banner` in `src/styles/global.css` (logical radii): three gentle corners at `1rem` / `1.25rem` / `1.5rem` (base / `sm` / `lg`), and a much larger bottom-left (`border-end-start-radius`) at `3.25rem` / `5rem` / `7rem`. Do not invent other radii for this frame.
 
 ## Home how-it-works section
 
-The welcome banner and hospital strip are followed by the patient journey in six steps (`src/components/home/HowItWorks.astro`): Contact, Planning, Travel, Procedure, Post-op, Follow-up.
+The cream hero (title through banner) is followed by the patient journey in six steps (`src/components/home/HowItWorks.astro`): Contact, Planning, Travel, Procedure, Post-op, Follow-up.
 
-- A neutral band: `bg-surface-muted`, `border-border` bottom edge, `py-16`. The page's one gold band stays on the hero.
-- Centered `h2`, a short `bg-primary-700` bar (`h-0.5 w-12`), and a one-sentence lead. Each step is an `h3` and one sentence in `text-ink-muted`.
-- Each step has a `bg-primary-700` `rounded-card` tile with a white line icon and a numbered badge overlapping its top edge, ringed in `surface-muted`. Numbers and text carry the order; the dashed `border-primary-700` path only joins the tiles.
-- Below `lg` (phones and tablets): one start-aligned column, tile beside the text, with a dashed vertical rail between tiles.
-- From `lg`: a 3-column grid, two rows (1–2–3, then 4–5–6), centered text. A dashed line joins the tiles in each row and reaches across the grid gap. Do not set six steps in one row; the sentences become too narrow.
-- Markup is an `<ol>`, so screen readers announce the count and position; the visible numbers and icons are `aria-hidden`. Steps are not cards or links: they have no destination, and the page's primary action stays in the banner.
+- Same cream band as the hero: `bg-secondary-50`, `border-border` bottom edge, `py-16` (stacked with the testimonials band; do not bump to `sm:py-24`). The cream join under the banner has no gold line between them.
+- A two-column comparison table at every width: step names in the first column on cream, descriptions in one continuous `bg-primary-100` `rounded-card` column (fill only; no outline stroke). Horizontal row hairlines use `border-primary-700/40` so they stay visible on cream and `primary-100` (slate `border-border` blends into the rose fill). There is no vertical line between the label and tinted columns. Step names are serif row labels (`th[scope="row"]`); the step descriptions stay sans and wrap with `break-words`.
+- Below `sm`: the table is `w-full table-fixed` with a `w-28` name column so both columns stay side by side at 320px. The title, lead, and testimonials button each span both columns (full-width rose bars with `rounded-t-card` / `rounded-b-card`) so the button label stays on one line. Cell padding is `px-3 py-3`.
+- From `sm`: the table is `w-max max-w-full mx-auto` so it hugs the longest content row and sits centered. Title, lead, and button sit only in the rose column; the name column is `w-36 lg:w-44`. Cell padding is header `px-5 py-5`, body and button rows `py-4` / `px-5`.
+- Markup is a `<table>` with a `<colgroup>`, row headers for the step names, and paired header/footer rows (`sm:hidden` vs `hidden sm:table-row`) so colspan can change by breakpoint. A primary `Button` (`home.steps.testimonials`) links to the patient testimonials index, with a decorative trailing arrow (`aria-hidden`). That is the home page's one primary button; the gold "Read articles" action stays in the hero.
 
 Keep each step to a short title and one sentence. Do not add response times or promises until an inquiry flow can back them up (see [content.md](content.md#trust-information)). No animation.
+
+## Home testimonials section
+
+After how-it-works, `HomeTestimonials` (`src/components/home/HomeTestimonials.astro`) shows the newest patient testimonials on the same cream band:
+
+- Centered `h2` using `patient-testimonials.title`. No “view all” link.
+- Up to six posts from `getPublishedPosts(locale, 'patient-testimonials')`, newest first. Cards are `ArticleCard` with `headingLevel="h3"` (same image card as the testimonials index and the blog grid).
+- **Four to six posts:** a full-bleed CSS marquee of fixed-width (`w-80`) cards with `gap-8`, edge fade, pause on hover and focus-within, and a duplicate list marked `inert`. Under `prefers-reduced-motion`, a still grid in `Container` replaces it.
+- **One to three posts:** a static `mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3` inside `Container`. No loop.
+- **None:** omit the section.
+- Band padding is stacked-home `py-16`; title-to-cards is `mt-8`. This is the last home band, so its bottom pad is the gap above the footer.
+
+## Resources indexes
+
+Blog (`BlogView`), Articles, Patient Testimonials, and News & Updates (`PostsIndexView`) pass `tone="cream"` to `MainLayout`, so `<main>` is `bg-secondary-50` under the matching cream header. Listing inset stays `py-12 sm:py-16`. Cards, filter pills, and the featured news story keep `bg-surface`. Individual post pages also use `tone="cream"` under the burgundy hero. Contact (`ContactView`) uses the same cream surface; channel rows stay `bg-surface`.
+
+## Post page
+
+Every post (articles, patient testimonials, news and updates) uses `PostView` (`src/views/PostView.astro`) with `tone="cream"` so the reading area under the hero matches the home cream page surface:
+
+- Full-bleed burgundy hero (`bg-primary-700`) under the header. Inside `Container width="reading"`: the section name as a gold link back to that index, the title as the `h1` (`text-white`, base heading scale), then published and updated dates (`text-sm text-white`). Omit a date that is missing. The description stays in listings and page metadata; it is not repeated in the hero. No share buttons.
+- When frontmatter `image` is set, a 16:9 cover sits in the same reading column and straddles the hero and the cream page surface. `.post-cover` pulls it up by half its height; `.post-hero--with-cover` adds matching bottom padding plus a 2rem gap so the dates stay clear. The photo uses `object-cover`, `rounded-card`, and `loading="eager"`. Alt text is the post title. The path is a public upload (for example `/images/posts/...`); use a plain `<img>`, not `astro:assets`. Pass the same path to `MainLayout` as the social image.
+- Without `image`, skip the cover and the overlap. The hero uses the normal hero bottom pad (`pb-16 sm:pb-24`), and the body uses the page-inset pad (`py-12 sm:py-16`) on cream.
+- The Markdown body follows in the same reading column inside `.prose-content`, start-aligned on cream. In-body images stay in the flow; they are not the cover.
 
 ## Page structure
 
@@ -104,4 +134,11 @@ Existing code still uses some physical properties (for example `pl-6` on prose l
 
 ## Motion
 
-Keep motion minimal and functional (color transitions on hover). The global reduced-motion rule disables animation for users who request it. Do not add scroll-triggered or decorative animation to content pages. The one exception is the slow, pausable logo row in the [home hospital strip](#home-hospital-strip).
+Keep motion minimal and functional. Allowed moving elements:
+
+- The home hospital `LogoLoop` and the home testimonials marquee (when there are more than three testimonials): each is a slow horizontal scroll that pauses on hover and focus, and becomes a still layout under reduced motion.
+- Interactive post cards on Resources indexes and the blog hub: subtle hover, press, featured-image zoom, and a once-only viewport entrance. Contact channel rows share hover and press only. Details: [cards.md](cards.md#interaction-and-motion).
+- Blog hub category pills: the same hover and press as cards, plus a ~300ms color ease when the pressed pill changes. Changing a filter crossfades the results block (~400ms) via the View Transitions API; title and pills stay still. Instant under reduced motion or without the API. Details: [content.md](content.md#blog-hub).
+- The desktop Resources disclosure and the contact Viber `<details>` list: a short slide-down open and close (~300ms). Instant under reduced motion. Details: [navigation.md](navigation.md#resources-menu) and [content.md](content.md#contact-page).
+
+Do not add other scroll-triggered or decorative animation to content pages. The global reduced-motion rule disables animation for users who request it; card transforms are also turned off in that mode.

@@ -16,16 +16,17 @@ Use a **text link** to:
 
 `Button` accepts `href` and renders an `<a>` for the rare case where a link must look like the page's main action, such as the single entry point into an inquiry flow. Do not use it for ordinary content navigation.
 
-The home welcome banner is one such case: its single `primary` `lg` button ("Read articles") links to the articles index. It is full width on small screens and sits at the inline end of the banner from `sm` (see [layout.md](layout.md)). When an inquiry flow exists, that becomes the home page's primary action and this button returns to a text link.
+The site's current main action is "Read articles" (`home.readArticles`), shown as a `gold` `lg` button in the home hero (with a decorative trailing arrow that is `aria-hidden`) linking to the articles index. The sticky header has no action button; language switching uses the pill in [navigation.md](navigation.md#language-switcher). On the home page only, the how-it-works table also uses a primary `Button href` for "Read patient testimonials" (`home.steps.testimonials`) linking to the testimonials index. When an inquiry flow exists, that becomes the main action and these buttons change with it.
 
 ## Variants
 
-| Variant     | Appearance                                                          | Use                                   |
-| ----------- | ------------------------------------------------------------------- | ------------------------------------- |
-| `primary`   | `bg-primary-700`, white text, `hover:bg-accent`                     | The single main action in a view      |
-| `secondary` | `bg-surface`, `border-border`, `text-ink`, `hover:bg-surface-muted` | Alternative or less important actions |
+| Variant     | Appearance                                                                            | Use                                                      |
+| ----------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `primary`   | `rounded-control`, `bg-primary-700`, white text, `hover:bg-accent`                    | The single main action in a view (forms, inquiry)        |
+| `secondary` | `rounded-control`, `bg-surface`, `border-border`, `text-ink`, `hover:bg-surface-muted` | Alternative or less important actions                    |
+| `gold`      | `rounded-full`, `bg-secondary`, `text-ink`, `hover:bg-secondary-600`                  | The home hero "Read articles" action only                |
 
-The secondary button stays neutral. The gold secondary brand color is not a button color because it fails contrast on white (see [color.md](color.md)).
+The outlined secondary button stays neutral. The gold variant is the one place brand gold is used as a button fill; it always sits behind `ink` so contrast passes (see [color.md](color.md)). Do not use gold for other actions.
 
 Sizes: `md` (default) and `lg` (hero or page-level action only).
 
@@ -33,10 +34,10 @@ Do not add variants or one-off button styles in pages. A new variant (for exampl
 
 ## Rules
 
-- At most one `primary` button per view.
+- At most one `primary` button per view. The home hero may also show its gold "Read articles" button; that is a separate variant leading to a different section.
 - Button labels start with a verb and say what happens: "Send inquiry", not "Submit" or "Go".
 - Keep labels short; they must not wrap on a 320px screen.
-- On small screens, stack buttons vertically and full width (`flex-col sm:flex-row`). The home welcome banner already follows this.
+- On small screens, stack buttons vertically and full width (`flex-col sm:flex-row`) when more than one share a row.
 - The hit area is at least 44 × 44px. `size="md"` with surrounding spacing meets this; icon-only buttons use `size-11`.
 - Icon-only buttons need an accessible name (`<span class="sr-only">`).
 - `<button>` defaults to `type="button"`; set `type="submit"` explicitly in forms.

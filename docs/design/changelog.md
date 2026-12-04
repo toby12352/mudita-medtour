@@ -7,6 +7,139 @@ Record every top-layer design change here, newest first: the date, what changed,
 - `/admin` (Sveltia CMS) uses simple publish mode and saves to the `content` branch instead of opening one pull request per post. Authors can save many posts, then merge one `content` → `main` pull request for a single production deploy.
 - Documented in [content.md](content.md) and the README; `.cursor/rules/i18n.mdc` updated.
 
+## 2026-12-05: Shared post card
+
+- `ArticleCard` is the one listing card: image when set, type label, date, title link, and description. The blog grid, Articles, Patient Testimonials, News & Updates, and the home testimonials band all use it. The blog featured news band stays blog-only.
+- Documented in [cards.md](cards.md), [layout.md](layout.md#home-testimonials-section), and [content.md](content.md#blog-hub); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Blog filter fade and pill press
+
+- Blog hub category pills use the same hover and press lift as resource cards, with a ~300ms color ease when the selected pill changes.
+- Changing a filter crossfades the results block (`[data-blog-results]`) for ~400ms via the View Transitions API (same easing as cards); the title and pills stay still. Instant under reduced motion or without the API. A second click skips the in-flight fade so the latest filter wins.
+- Documented in [content.md](content.md#blog-hub), [layout.md](layout.md#motion), and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Contact press and slide-down menus
+
+- Contact channel rows use `.pressable` for the same hover and press lift as resource cards (`shadow-card`, name turns accent).
+- The contact Viber `<details>` and the desktop Resources menu share a ~300ms slide-down (height/grid plus fade); closed Resources panels stay `inert`. Instant under reduced motion.
+- Documented in [cards.md](cards.md#contact-channel-rows), [content.md](content.md#contact-page), [navigation.md](navigation.md#resources-menu), [layout.md](layout.md), and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Cream contact page
+
+- The contact page passes `tone="cream"` to `MainLayout`, so the page surface matches the home cream. Channel rows stay `bg-surface`. Documented in [layout.md](layout.md#resources-indexes), [color.md](color.md), and [content.md](content.md#contact-page); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Home testimonials loop from four posts
+
+- The home testimonials marquee starts when there are more than three posts (four to six), not five or more. One to three stay in the static grid. Documented in [layout.md](layout.md#home-testimonials-section) and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Staggered menu toggle hover and Myanmar leading
+
+- The mobile staggered menu toggle hovers to accent text like the main nav links (no muted fill). Myanmar panel labels use `line-height: 1.65` and the Menu/Close label uses `1.45` so Burmese glyphs are not clipped. Documented in [navigation.md](navigation.md).
+
+## 2026-12-05: Staggered mobile menu
+
+- Below `lg`, the in-flow hamburger list is replaced by a full-viewport staggered overlay (`StaggeredMenu`, React Bits + GSAP): cream panel, burgundy and accent underlays, numbered serif destinations flattened from `mainNavigation`, and Line / Messenger / Facebook text links. The sticky header, language pill, and desktop Resources disclosure stay. Open/close is instant under reduced motion.
+- Documented in [navigation.md](navigation.md) and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Two-column how-it-works on phones
+
+- The home journey table keeps two columns below `sm`: a fixed `w-28` name column, wrapping step sentences, and a full-width title and testimonials button so the label stays on one line at 320px. From `sm`, the previous centered rose-column header and button return. Documented in [layout.md](layout.md#home-how-it-works-section); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Pressable resource cards
+
+- Resource listing cards (`ArticleCard`, blog featured band, blog grid) make the whole card the hit target by stretching the title link with `.post-card__link::after`. The accessible name stays the title.
+- Shared hover, press, featured-image zoom, and once-only viewport entrance live in `global.css` (CSS only; no Motion dependency). Entrance is gated by `html.js` and skipped under reduced motion and on the home testimonials marquee.
+- Documented in [cards.md](cards.md), [layout.md](layout.md), and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: Cream post page body
+
+- Individual post pages pass `tone="cream"` to `MainLayout`, so the reading area under the burgundy hero matches the home cream surface. Documented in [layout.md](layout.md#post-page) and [color.md](color.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-05: No column line on how-it-works
+
+- The home journey table keeps horizontal row hairlines and drops the vertical line between the step names and the tinted column. Documented in [layout.md](layout.md#home-how-it-works-section).
+
+## 2026-12-04: Cream Resources indexes and home testimonials
+
+- Resources indexes (Blog, Articles, Patient Testimonials, News & Updates) use the home cream page surface via `MainLayout` `tone="cream"`. Individual posts keep the burgundy hero.
+- The home “Latest articles” band is replaced by a centered Patient Testimonials section (`HomeTestimonials`): up to six `ArticleCard`s, a CSS marquee when there are more than three, a static grid below that, omitted when empty. No view-all link.
+- Documented in [layout.md](layout.md), [color.md](color.md), [cards.md](cards.md), and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Blog hub and Resources menu
+
+- The header top level is Home, Resources, Contact. Resources is a disclosure with Blog, Articles, Patient Testimonials, and News & Updates. It is the current section on those indexes and their posts.
+- New bilingual blog hub at `/blog/` and `/my/blog/`: type filter pills, a full-width featured latest news story, then a three-column grid of image cards. The three type indexes remain. Documented in [navigation.md](navigation.md), [cards.md](cards.md), and [content.md](content.md).
+
+## 2026-12-04: Post page hero and overlapping cover
+
+- Post pages (`PostView`) open with a full-bleed `primary-700` hero: section link, white title, and published/updated dates. The frontmatter `image` is a 16:9 cover that straddles the hero and the body in the reading column; without an image the hero uses normal padding and the body starts below. Share buttons are not included. Documented in [layout.md](layout.md#post-page), [content.md](content.md), [color.md](color.md), and [typography.md](typography.md); `.cursor/rules/content.mdc` and `ui.mdc` updated.
+
+## 2026-12-04: Required post image in the editor
+
+- The Articles, Patient Testimonials, and News & Updates forms at `/admin` require a post photo under Description. The path is stored as frontmatter `image` (for example `/images/posts/hip-replacement.jpg`). The schema treats a missing or empty value as omitted so existing posts keep building. Documented in [content.md](content.md). Post pages show the photo as of the overlapping-cover change above.
+
+## 2026-12-04: Centered header with language pill
+
+- The sticky header is a three-part bar from `lg`: logo at the start, centered main links, and a primary language pill at the end. The current section uses accent text plus a 2px accent underline. The header "Read articles" gold button is removed; that action stays in the home hero only.
+- The language switcher is a `bg-primary-700` capsule with both English and Myanmar always visible; the current language is a white inner pill. Inline navigation opens from `lg` instead of `md` so five labels fit beside the logo and pill.
+- Documented in [navigation.md](navigation.md), [buttons.md](buttons.md), [color.md](color.md), [layout.md](layout.md), and [languages.md](languages.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Patient Testimonials and News & Updates in the header
+
+- The main navigation now lists Patient Testimonials and News & Updates between Articles and Contact. Labels reuse each section's page title keys. Documented in [navigation.md](navigation.md) and [content.md](content.md).
+
+## 2026-12-04: Serif headings and row labels
+
+- Headings (`h1`–`h4`) and row labels use `--font-serif` (Source Serif 4 Latin 400/600 with Noto Serif Myanmar 400/600). Body text, navigation, buttons, and metadata stay on `--font-sans`. Row labels that are not `th[scope="row"]` use the shared `.row-label` class.
+- Documented in [typography.md](typography.md) and [layout.md](layout.md); `.cursor/rules/ui.mdc` and `core.mdc` updated.
+
+## 2026-12-04: Stronger how-it-works table lines
+
+- Journey table row and column hairlines use `border-primary-700/40` instead of `border-border`, so the grid stays visible on cream and the rose column. Documented in [layout.md](layout.md#home-how-it-works-section).
+
+## 2026-12-04: Fit and center how-it-works table
+
+- The home journey table uses `w-max max-w-full mx-auto` so it sizes to the longest content row and centers in the cream band instead of stretching full width. Documented in [layout.md](layout.md#home-how-it-works-section).
+
+## 2026-12-04: Compact how-it-works table lines
+
+- The home journey table uses spanning `border-border` row hairlines across both columns and a vertical hairline between them from `md`, with no outline stroke on the tinted column. Cell padding is tightened (`px-5` / `py-4`–`py-5`). Documented in [layout.md](layout.md#home-how-it-works-section).
+
+## 2026-12-04: How care abroad works table
+
+- The home journey is a two-column table on the same cream band as the hero (`bg-secondary-50`), with step names outside a continuous `bg-primary-100` column and a primary "Read patient testimonials" button. Icon tiles and the dashed path are removed. The hero no longer draws a gold bottom border so the cream joins. Documented in [layout.md](layout.md#home-how-it-works-section) and [buttons.md](buttons.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Section spacing scale
+
+- [layout.md](layout.md#vertical-rhythm) now records proximity, one owner per gap, and role sizes (tight pairs through stacked home bands). Card grids use `gap-8`; prose `h2`/`h3` margins step up; the footer drops `mt-16`. Home hero, logos, and banner each own one gap so the brand banner has a clear top pad. Documented in [principles.md](principles.md), [cards.md](cards.md), [typography.md](typography.md), [navigation.md](navigation.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Full-width home banner frame
+
+- `HomeBanner` no longer uses `Container` / `max-w-page`. It spans the viewport with a small even `p-4` cream frame on all sides. Documented in [layout.md](layout.md#home-banner); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Home brand banner after the logo row
+
+- The cream home hero now ends with a framed brand collage (`HomeBanner`, `assets/home/banner.jpg`) below the hospital logos. Cream padding matches the page container; `.home-banner` gives three gentle corners and a much larger bottom-left sweep. Documented in [layout.md](layout.md#home-banner).
+- Principle 1 still opens with title, slogan, button, and logos (no full-screen photo). Principle 5 still bans stock photos as proof of real patients or facilities; this one supplied brand graphic is allowed only here and is not evidence of a hospital or outcome. [principles.md](principles.md) and `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Hospital logo loop
+
+- The gold top border above the home hospital block is removed. `HeroHospitals` is a centered `home.hospitals.title` row and a horizontal React Bits `LogoLoop` of the seven hospital logos. The loop pauses on hover and keyboard focus; under reduced motion a still wrapping row replaces it.
+- Deliberately reverses the still-row decision from the header and home hero redesign earlier the same day: this strip is again the site's one moving element. Documented in [layout.md](layout.md#home-hero) and [principles.md](principles.md); `.cursor/rules/ui.mdc` updated.
+
+## 2026-12-04: Three post types in /admin
+
+- Authors choose Articles, Patient Testimonials, or News & Updates from a Type dropdown at `/admin`. Each type is stored under `src/content/posts/{locale}/{type}/` and published at `/{type}/<slug>/` (and `/my/...`). Documented in [content.md](content.md#posts-articles-testimonials-news) and [languages.md](languages.md).
+- Patient Testimonials (`/patient-testimonials/`) and News & Updates (`/news-and-updates/`) use the same listing and detail templates as articles. They are not in the header menu yet; the language switcher still falls back to each section's index. Documented in [navigation.md](navigation.md#language-switcher).
+- `.cursor/rules/content.mdc` and `i18n.mdc` updated.
+
+## 2026-12-04: Header and home hero redesign
+
+- The sticky header is a slim cream bar (`bg-secondary-50`) with a `size-12` logo, the existing Home / Articles / Contact links, the language switcher, and a gold pill "Read articles" button. On small screens the gold button sits inside the open menu. Documented in [navigation.md](navigation.md).
+- The illustrated skyline welcome banner and the drifting hospital marquee are removed. The home page opens with a centered cream hero: serif "Medical Tourism" title, large Burmese slogan, gold button, and a still hospital logo row (`HeroHospitals`). Documented in [layout.md](layout.md#home-hero).
+- New `gold` button variant (`bg-secondary`, `text-ink`, `rounded-full`, `hover:bg-secondary-600`) and `--font-serif` (Source Serif 4 Latin 400). Darker gold hover token `--color-secondary-600` (~11:1 with ink). Documented in [buttons.md](buttons.md), [color.md](color.md), and [typography.md](typography.md).
+- Principle 1 no longer allows a full-screen illustration or a moving logo strip on the home page. [principles.md](principles.md) and `.cursor/rules/ui.mdc` updated.
+
 ## 2026-11-13: Blank article fields no longer fail the build
 
 - A Netlify deploy failed because the editor saved a cleared Updated date as `updatedDate: ''`, which the schema read as an invalid date. `src/content.config.ts` now treats a missing, `null`, or empty value as omitted for every article field: `title`, `description`, `pubDate`, `updatedDate`, and `draft` (which falls back to `false`). Present but invalid values still fail.

@@ -1,0 +1,122 @@
+---
+/*
+ * Patient testimonials on the home page: centered title, ArticleCards.
+ * Four to six posts scroll like the hospital logo loop; fewer stay in a static grid.
+ */
+import ArticleCard from '../common/ArticleCard.astro';
+import Container from '../ui/Container.astro';
+import { getLocale, useTranslations } from '../../i18n/ui';
+import { getPublishedPosts } from '../../lib/posts';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const testimonials = (await getPublishedPosts(locale, 'patient-testimonials')).slice(0, 6);
+const shouldLoop = testimonials.length > 3;
+const heading = t('patient-testimonials.title');
+---
+
+{
+  testimonials.length > 0 && (
+    <section aria-labelledby="home-testimonials-heading" class="bg-secondary-50">
+      {shouldLoop ? (
+        <>
+          <Container class="pt-16">
+            <h2 id="home-testimonials-heading" class="text-center">
+              {heading}
+            </h2>
+          </Container>
+
+          <div class="home-testimonials-loop motion-reduce:hidden mt-8 pb-16">
+            <div class="home-testimonials-loop__track">
+              <ul class="home-testimonials-loop__list">
+                {testimonials.map((post) => (
+                  <li class="home-testimonials-loop__item">
+                    <ArticleCard post={post} headingLevel="h3" />
+                  </li>
+                ))}
+              </ul>
+              <ul class="home-testimonials-loop__list" inert>
+                {testimonials.map((post) => (
+                  <li class="home-testimonials-loop__item">
+                    <ArticleCard post={post} headingLevel="h3" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <Container class="mt-8 hidden pb-16 motion-reduce:block">
+            <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {testimonials.map((post) => (
+                <li>
+                  <ArticleCard post={post} headingLevel="h3" />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </>
+      ) : (
+        <Container class="py-16">
+          <h2 id="home-testimonials-heading" class="text-center">
+            {heading}
+          </h2>
+          <ul class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((post) => (
+              <li>
+                <ArticleCard post={post} headingLevel="h3" />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      )}
+    </section>
+  )
+}
+
+<style>
+  .home-testimonials-loop {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  .home-testimonials-loop__track {
+    display: flex;
+    width: max-content;
+    animation: home-testimonials-scroll 50s linear infinite;
+  }
+
+  .home-testimonials-loop:hover .home-testimonials-loop__track,
+  .home-testimonials-loop:focus-within .home-testimonials-loop__track {
+    animation-play-state: paused;
+  }
+
+  .home-testimonials-loop__list {
+    display: flex;
+    align-items: stretch;
+    gap: 2rem;
+    margin: 0;
+    padding: 0 2rem 0 0;
+    list-style: none;
+  }
+
+  .home-testimonials-loop__item {
+    flex: 0 0 auto;
+    width: 20rem;
+  }
+
+  @keyframes home-testimonials-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

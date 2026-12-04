@@ -23,7 +23,7 @@ Code is the source of truth for values. Token values live in the `@theme` block 
 
 Stable: the principles, accessibility requirements, component usage rules, layout widths, content structure, and the brand palette (burgundy primary, gold secondary, crimson accent).
 
-Interim: the system font stack, until a licensed brand typeface is chosen. Replacing it means changing `--font-sans` in `global.css`; component code and these rules should not need to change.
+Interim: the system sans stack for body and interface, until a licensed brand typeface is chosen. Replacing it means changing `--font-sans` in `global.css`; component code and these rules should not need to change. Headings and row labels use `--font-serif` (Source Serif 4 with Noto Serif Myanmar).
 
 ## Keeping these documents current
 

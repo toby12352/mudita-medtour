@@ -1,0 +1,81 @@
+---
+/*
+ * Hospital logos for the bottom of the home hero: heading, then a scrolling LogoLoop.
+ * Under prefers-reduced-motion, a still wrapping row replaces the loop.
+ */
+import { Image } from 'astro:assets';
+import Container from '../ui/Container.astro';
+import { getLocale, useTranslations } from '../../i18n/ui';
+import { hospitals } from '../../lib/hospitals';
+import LogoLoop from './LogoLoop';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const opensInNewTab = t('common.opensInNewTab');
+const hospitalsTitle = t('home.hospitals.title');
+
+const logos = hospitals.map((hospital) => ({
+  src: hospital.logo.src,
+  alt: hospital.name,
+  width: hospital.logo.width,
+  height: hospital.logo.height,
+  href: hospital.href,
+  title: hospital.name,
+  ariaLabel: hospital.href ? `${hospital.name} ${opensInNewTab}` : undefined,
+}));
+---
+
+<div class="pt-16 pb-0 sm:pt-24">
+  <Container>
+    <p class="text-primary-700 text-center text-sm font-medium tracking-wide uppercase">
+      {hospitalsTitle}
+    </p>
+  </Container>
+
+  <div class="mt-6 motion-reduce:hidden">
+    <LogoLoop
+      client:load
+      logos={logos}
+      speed={80}
+      direction="left"
+      logoHeight={40}
+      gap={48}
+      fadeOut
+      intro={false}
+      ariaLabel={hospitalsTitle}
+    />
+  </div>
+
+  <Container class="mt-6 hidden motion-reduce:block">
+    <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+      {
+        hospitals.map((hospital) => {
+          const Tag = hospital.href ? 'a' : 'div';
+          const linkProps = hospital.href
+            ? {
+                href: hospital.href,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+              }
+            : {};
+          return (
+            <li class="shrink-0">
+              <Tag {...linkProps} class="rounded-control flex min-h-11 items-center">
+                <Image
+                  src={hospital.logo}
+                  alt={hospital.name}
+                  height={40}
+                  densities={[1, 2]}
+                  loading="eager"
+                  fetchpriority="low"
+                  class="h-8 w-auto sm:h-10"
+                />
+                {hospital.href && <span class="sr-only">{opensInNewTab}</span>}
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </Container>
+</div>

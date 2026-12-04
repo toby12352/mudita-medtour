@@ -1,0 +1,26 @@
+---
+/*
+ * Full-bleed brand banner at the bottom of the home cream hero.
+ * Cream frame: side px-4, section gap above, frame-only pad below.
+ * Corners are clipped by .home-banner.
+ */
+import { Image } from 'astro:assets';
+import banner from '../../../assets/home/banner.jpg';
+import { getLocale, useTranslations } from '../../i18n/ui';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+---
+
+<div class="w-full px-4 pt-16 pb-8 sm:pt-24 sm:pb-12">
+  <div class="home-banner overflow-hidden">
+    <Image
+      src={banner}
+      alt={t('home.banner.alt')}
+      widths={[640, 960, 1280, 1600, 1920]}
+      sizes="calc(100vw - 2rem)"
+      class="h-auto w-full"
+      loading="lazy"
+    />
+  </div>
+</div>

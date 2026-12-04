@@ -1,0 +1,44 @@
+---
+import ArticleCard from '../components/common/ArticleCard.astro';
+import Container from '../components/ui/Container.astro';
+import { getLocale, useTranslations, type UiKey } from '../i18n/ui';
+import MainLayout from '../layouts/MainLayout.astro';
+import { getPublishedPosts, type PostType } from '../lib/posts';
+
+interface Props {
+  type: PostType;
+}
+
+const { type } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const posts = await getPublishedPosts(locale, type);
+
+const titleKey = `${type}.title` as UiKey;
+const descriptionKey = `${type}.description` as UiKey;
+const leadKey = `${type}.lead` as UiKey;
+const emptyKey = `${type}.empty` as UiKey;
+---
+
+<MainLayout title={t(titleKey)} description={t(descriptionKey)} tone="cream">
+  <Container class="py-12 sm:py-16">
+    <h1>{t(titleKey)}</h1>
+    <p class="text-ink-muted mt-4 max-w-2xl text-lg">{t(leadKey)}</p>
+
+    {posts.length > 0 ? (
+      <ul class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <li>
+            <ArticleCard post={post} enter />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-ink-muted mt-10">{t(emptyKey)}</p>
+    )}
+  </Container>
+</MainLayout>
+
+<script>
+  import '../scripts/card-entrance';
+</script>

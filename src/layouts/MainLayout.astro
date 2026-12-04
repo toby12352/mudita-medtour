@@ -6,15 +6,18 @@ import { getLocale, localizePath, locales, stripLocale, useTranslations } from '
 import type { SeoProps } from '../types/seo';
 import '../styles/global.css';
 
-type Props = SeoProps;
+type Props = SeoProps & {
+  /** Cream page surface for Resources indexes, post pages, and contact (shared with the home hero). */
+  tone?: 'default' | 'cream';
+};
 
+const { tone = 'default', ...seo } = Astro.props;
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 
 const sitePath = stripLocale(Astro.url.pathname);
 const alternates =
-  Astro.props.alternates ??
-  Object.fromEntries(locales.map((lang) => [lang, localizePath(lang, sitePath)]));
+  seo.alternates ?? Object.fromEntries(locales.map((lang) => [lang, localizePath(lang, sitePath)]));
 ---
 
 <!doctype html>
@@ -23,7 +26,10 @@ const alternates =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <Seo {...Astro.props} alternates={alternates} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <Seo {...seo} alternates={alternates} />
   </head>
   <body class="flex flex-col">
     <a
@@ -33,7 +39,11 @@ const alternates =
       {t('layout.skipToContent')}
     </a>
     <Header alternates={alternates} />
-    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class:list={['flex-1 focus:outline-none', tone === 'cream' && 'bg-secondary-50']}
+    >
       <slot />
     </main>
     <Footer />

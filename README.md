@@ -67,8 +67,9 @@ src/
     layout/                 Site chrome (Header, Footer, LanguageSwitcher)
     ui/                     Generic building blocks (Button, Container)
   content/
-    articles/en/            English articles, one Markdown file per post
-    articles/my/            Myanmar articles, one Markdown file per post
+    posts/{en|my}/articles/              Articles, one Markdown file per post
+    posts/{en|my}/patient-testimonials/  Patient testimonials
+    posts/{en|my}/news-and-updates/      News and updates
   content.config.ts         Content collection schemas
   i18n/ui.ts                Locales, interface translations, locale URL helpers
   layouts/
@@ -78,6 +79,8 @@ src/
     index.astro             /
     articles/index.astro    /articles/
     articles/[slug].astro   /articles/<slug>/
+    patient-testimonials/   /patient-testimonials/
+    news-and-updates/       /news-and-updates/
     my/                     The same routes under /my/
   views/                    Page markup shared by the English and Myanmar routes
   styles/global.css         Tailwind import, design tokens, base styles
@@ -85,12 +88,13 @@ src/
   utils/                    Small pure helpers
 public/
   admin/                    Sveltia CMS at /admin (index.html and config.yml)
-  images/articles/          Photos uploaded with articles
+  images/posts/             Photos uploaded with posts
+  images/articles/          Older article photos (existing links still work)
 astro.config.mjs
 netlify.toml
 ```
 
-Add a `src/pages/` section when a new part of the site needs one. Article photos go in `public/images/articles/`.
+Add a `src/pages/` section when a new part of the site needs one. New post photos go in `public/images/posts/`.
 
 ## Conventions
 
@@ -109,32 +113,36 @@ Design rules for typography, color, buttons, navigation, cards, layout, and cont
 3. Add any new strings to both `en` and `my` in `src/i18n/ui.ts`.
 4. Add a navigation entry in `src/lib/navigation.ts` if it belongs in the menu.
 
-## Articles
+## Posts
 
-Articles live in `src/content/articles/` as `.md` or `.mdx` files, one folder per language. The file name is the URL. A post needs only the folder for the language it was written in. The same file name in both folders is optional and links the language switcher.
+Posts live in `src/content/posts/` as `.md` or `.mdx` files: one folder per language, then one folder per type (`articles`, `patient-testimonials`, `news-and-updates`). The file name is the URL slug. A post needs only the folders for the language and type it was written in. The same file name under the same type in both languages is optional and links the language switcher.
 
-| File                    | URL                             |
-| ----------------------- | ------------------------------- |
-| `en/hip-replacement.md` | `/articles/hip-replacement/`    |
-| `my/hip-replacement.md` | `/my/articles/hip-replacement/` |
+| File                                      | URL                                          |
+| ----------------------------------------- | -------------------------------------------- |
+| `en/articles/hip-replacement.md`          | `/articles/hip-replacement/`                 |
+| `my/articles/hip-replacement.md`          | `/my/articles/hip-replacement/`              |
+| `en/patient-testimonials/recovery-story.md` | `/patient-testimonials/recovery-story/`    |
+| `en/news-and-updates/clinic-visit.md`     | `/news-and-updates/clinic-visit/`            |
 
-Required frontmatter (`title` and `description` are in the article's language):
+Required frontmatter (`title` and `description` are in the post's language):
 
 ```yaml
 ---
+type: articles # articles | patient-testimonials | news-and-updates
 title: Article title
 description: One or two sentences used in listings and search results.
+image: /images/posts/hip-replacement.jpg # required in the editor; post pages do not show it yet
 pubDate: 2026-11-12
 updatedDate: 2026-11-20 # optional
 draft: false # optional; drafts are hidden in production builds
 ---
 ```
 
-The schema in `src/content.config.ts` validates every file, and the build fails on invalid frontmatter. Keep article files directly inside `en/` and `my/`. Slugs stay lowercase English letters, numbers, and hyphens.
+The schema in `src/content.config.ts` validates every file, and the build fails on invalid frontmatter. Keep post files inside `{locale}/{type}/`. Slugs stay lowercase English letters, numbers, and hyphens. Patient Testimonials and News & Updates sit in the header between Articles and Contact.
 
 ### Publishing at /admin
 
-`/admin` is [Sveltia CMS](https://sveltiacms.app/) (`public/admin/index.html` and `public/admin/config.yml`). The author signs in with GitHub, chooses English articles or Myanmar articles, and writes one post. Images dropped into the body are stored in `public/images/articles`. Every save is a commit. There is no database.
+`/admin` is [Sveltia CMS](https://sveltiacms.app/) (`public/admin/index.html` and `public/admin/config.yml`). The author signs in with GitHub, chooses English posts or Myanmar posts, picks the Type (Articles, Patient Testimonials, or News & Updates), and writes one post. The form requires a post photo under Description; that file and images dropped into the body are stored in `public/images/posts`. Every save is a commit. There is no database.
 
 - **Save** commits the post and images to the `content` branch. That does not deploy production.
 - When a batch is ready, open or update one pull request from `content` into `main` and merge it. That merge is the production deploy. A Deploy Preview on that pull request is free.

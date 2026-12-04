@@ -28,19 +28,28 @@ const links = locales.map((lang) => ({
 ---
 
 <nav aria-label={t('nav.language')}>
-  <ul class="flex items-center gap-1">
-    {links.map((link) => (
-      <li class:list={[link.current && 'hidden sm:block']}>
-        <a
-          href={link.href}
-          lang={link.lang}
-          hreflang={link.lang}
-          aria-current={link.current ? 'true' : undefined}
-          class="rounded-control text-ink-muted hover:bg-surface-muted hover:text-ink aria-[current=true]:text-accent inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-medium"
-        >
-          {link.label}
-        </a>
-      </li>
-    ))}
+  <ul
+    class="bg-primary-700 inline-flex items-center gap-0.5 rounded-full p-1"
+  >
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            lang={link.lang}
+            hreflang={link.lang}
+            aria-current={link.current ? 'true' : undefined}
+            class:list={[
+              'inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+              link.current
+                ? 'bg-surface text-primary-700'
+                : 'text-white hover:bg-white/15 focus-visible:outline-white',
+            ]}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
   </ul>
 </nav>
