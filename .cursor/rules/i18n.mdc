@@ -15,7 +15,7 @@ The site is bilingual. English (`en`) is at `/`, Myanmar (`my`) at `/my/`. Detai
 ## Articles
 - One file: `src/content/articles/en/<slug>.md` or `src/content/articles/my/<slug>.md`. A matching file in the other folder is optional.
 - The same file name links the language switcher when both files exist. Slugs stay English Latin letters.
-- Authors publish from `/admin` (Sveltia CMS). Keep its fields in sync with `src/content.config.ts`.
+- Authors publish from `/admin` (Sveltia CMS). Saves commit to the `content` branch; the live site updates when that branch is merged into `main`. Keep its fields in sync with `src/content.config.ts`.
 
 ## Myanmar quality
 - Real Burmese in Unicode (not Zawgyi). Never leave English, placeholders, or "TODO: translate" in a `my` file.

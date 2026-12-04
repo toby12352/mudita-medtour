@@ -2,6 +2,11 @@
 
 Record every top-layer design change here, newest first: the date, what changed, and why. See [README.md](README.md) for what counts as top-layer.
 
+## 2026-12-05: Batch posts on the content branch
+
+- `/admin` (Sveltia CMS) uses simple publish mode and saves to the `content` branch instead of opening one pull request per post. Authors can save many posts, then merge one `content` → `main` pull request for a single production deploy.
+- Documented in [content.md](content.md) and the README; `.cursor/rules/i18n.mdc` updated.
+
 ## 2026-11-13: Blank article fields no longer fail the build
 
 - A Netlify deploy failed because the editor saved a cleared Updated date as `updatedDate: ''`, which the schema read as an invalid date. `src/content.config.ts` now treats a missing, `null`, or empty value as omitted for every article field: `title`, `description`, `pubDate`, `updatedDate`, and `draft` (which falls back to `false`). Present but invalid values still fail.

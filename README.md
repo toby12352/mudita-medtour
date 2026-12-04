@@ -136,8 +136,8 @@ The schema in `src/content.config.ts` validates every file, and the build fails 
 
 `/admin` is [Sveltia CMS](https://sveltiacms.app/) (`public/admin/index.html` and `public/admin/config.yml`). The author signs in with GitHub, chooses English articles or Myanmar articles, and writes one post. Images dropped into the body are stored in `public/images/articles`. Every save is a commit. There is no database.
 
-- **Save** opens a pull request and a Netlify Deploy Preview. The live site is unchanged.
-- **Publish** merges that pull request into `main`, which triggers one production deploy.
+- **Save** commits the post and images to the `content` branch. That does not deploy production.
+- When a batch is ready, open or update one pull request from `content` into `main` and merge it. That merge is the production deploy. A Deploy Preview on that pull request is free.
 - **Hide on the website** sets `draft: true`. The file can be on `main` and still be omitted from the production site.
 
 The editor script is pinned to Sveltia CMS 0.264.0. Change that version on purpose. Do not use the `git-gateway` backend: Netlify has deprecated Git Gateway for new sites.
@@ -146,7 +146,7 @@ Before the first login, once, outside this repository:
 
 1. On GitHub, register an OAuth app. Set the authorization callback URL to `https://api.netlify.com/auth/done`. Copy the client id and generate a client secret. Do not commit either value.
 2. On the Netlify site, open **Project configuration → Security → OAuth**, install the GitHub provider, and paste the client id and secret. Leave Git Gateway and Identity off.
-3. Invite the author to [toby12352/mudita-medtour](https://github.com/toby12352/mudita-medtour) with **Write** access, and have them accept the invite. Keep the repository public so their commits deploy on Netlify's free plan. Do not require pull-request reviews, or **Publish** cannot merge.
+3. Invite the author to [toby12352/mudita-medtour](https://github.com/toby12352/mudita-medtour) with **Write** access, and have them accept the invite. Keep the repository public so their commits deploy on Netlify's free plan.
 4. On a credit-based free plan, each production deploy costs 15 credits of the 300 included each month. Deploy previews cost nothing. When the credits run out, the site pauses until the next month.
 
 The author then opens `https://<site>/admin` and chooses **Login with GitHub**. They do not need a Netlify account.

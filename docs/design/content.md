@@ -8,7 +8,7 @@ Articles live in `src/content/articles/` and are validated by the schema in `src
 
 An article is one file in the language it was written in: `en/<slug>.md` or `my/<slug>.md`. A second file with the same name is optional. When both exist, the language switcher opens the pair. The slug stays English Latin letters. See [languages.md](languages.md).
 
-Authors add posts at `/admin`. That page is Sveltia CMS: GitHub login, then a form for the fields below and a Markdown body. Images dropped into the body are stored in `public/images/articles` and linked as `/images/articles/<file>`. They are not run through `astro:assets`, so the author resizes a photo before uploading. `/admin` is not in the menu and is marked `noindex`.
+Authors add posts at `/admin`. That page is Sveltia CMS: GitHub login, then a form for the fields below and a Markdown body. Images dropped into the body are stored in `public/images/articles` and linked as `/images/articles/<file>`. They are not run through `astro:assets`, so the author resizes a photo before uploading. `/admin` is not in the menu and is marked `noindex`. Saves commit to the `content` branch; the live site updates when that branch is merged into `main`.
 
 Fill these in every article:
 

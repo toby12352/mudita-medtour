@@ -5,15 +5,12 @@
 backend:
   name: github
   repo: toby12352/mudita-medtour
-  branch: main
+  # Saves commit here. The live site updates only when content is merged into main.
+  branch: content
   auth_methods: [oauth]
   # GitHub login only. An access token in the browser is a repo password.
 
-publish_mode:
-  type: editorial_workflow
-  stages: [draft, pending_publish]
-  direct_publish: true
-  allow_incomplete_drafts: false
+publish_mode: simple
 
 media_folder: /public/images/articles
 public_folder: /images/articles
