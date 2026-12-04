@@ -2,7 +2,7 @@
 type: articles
 title: 🩵International Day of Persons with Disabilities 🩵
 description: A World Where Everyone Belongs @ December 3
-image: International day of person with disabilities.jpg
+image: /images/posts/international-days-of-persons-with-disabilities.jpg
 pubDate: 2026-12-03
 updatedDate: ''
 draft: false

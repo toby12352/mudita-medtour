@@ -12,8 +12,8 @@ Details: `docs/design/content.md`.
 A post is one file in `src/content/posts/{en|my}/{type}/<slug>.md`, where `{type}` is `articles`, `patient-testimonials`, or `news-and-updates`. A matching file in the other locale under the same type is optional; the same file name links the language switcher. Slugs are English Latin letters. See `.cursor/rules/i18n.mdc`.
 
 ## Post frontmatter
-Validated by `src/content.config.ts`; the build fails on invalid data. Keep the same fields in `public/admin/config.yml`. `title` and `description` are in the post's own language. `type` is required and must match the type folder.
-Every field except `type` may be missing, `null`, or `''` (the CMS saves cleared fields that way); the schema treats that as omitted, so views must not assume `title`, `description`, `image`, `pubDate`, or `updatedDate` exist. Authors should still fill title, description, image, and pubDate.
+Validated by `src/content.config.ts`; the build fails on invalid data. Keep the same fields in `public/admin/config.yml`. Both post collections must set `media_folder: /public/images/posts` and `public_folder: /images/posts` (a collection with `path` does not inherit the global pair). `title` and `description` are in the post's own language. `type` is required and must match the type folder.
+Every field except `type` may be missing, `null`, or `''` (the CMS saves cleared fields that way); the schema treats that as omitted, so views must not assume `title`, `description`, `image`, `pubDate`, or `updatedDate` exist. Authors should still fill title, description, image, and pubDate. A present `image` must be a single `/images/posts/<file>` path; a bare file name fails the build.
 ```yaml
 ---
 type: articles # articles | patient-testimonials | news-and-updates

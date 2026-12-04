@@ -2,6 +2,12 @@
 
 Record every top-layer design change here, newest first: the date, what changed, and why. See [README.md](README.md) for what counts as top-layer.
 
+## 2026-12-05: Post covers in the public image folder
+
+- Both `/admin` post collections set `media_folder` and `public_folder` to `public/images/posts` and `/images/posts`. A collection with `path` does not inherit the global pair, so without those keys Sveltia saved covers beside the Markdown as a bare file name.
+- The content schema accepts a present `image` only when it is a single `/images/posts/<file>` path; a bare file name fails the build. Missing or blank `image` stays omitted.
+- Documented in [content.md](content.md) and the README; `.cursor/rules/content.mdc` updated.
+
 ## 2026-12-05: Batch posts on the content branch
 
 - `/admin` (Sveltia CMS) uses simple publish mode and saves to the `content` branch instead of opening one pull request per post. Authors can save many posts, then merge one `content` → `main` pull request for a single production deploy.

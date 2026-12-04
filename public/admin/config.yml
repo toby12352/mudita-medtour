@@ -29,6 +29,10 @@ collections:
     extension: md
     format: yaml-frontmatter
     path: '{{type}}/{{slug}}'
+    # Required when path is set: without these, Sveltia stores uploads beside the
+    # Markdown file and writes a bare file name that the site cannot serve.
+    media_folder: /public/images/posts
+    public_folder: /images/posts
     preview_path: '/{{type}}/{{slug}}/'
     aliases_field: false
     slug: &post_slug
@@ -104,6 +108,9 @@ collections:
     extension: md
     format: yaml-frontmatter
     path: '{{type}}/{{slug}}'
+    # Same as posts_en: path forces entry-relative media unless these are set here.
+    media_folder: /public/images/posts
+    public_folder: /images/posts
     preview_path: '/my/{{type}}/{{slug}}/'
     aliases_field: false
     slug: *post_slug

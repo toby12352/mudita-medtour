@@ -2,7 +2,7 @@
 type: news-and-updates
 title: MAX HEALTHCARE - INDIA
 description: MAX HEALTHCARE – INDIA မှ အထူးကုဆရာဝန်ကြီးများ Dec ၄ရက်နေ့မှ ၆ ရက်နေ့ထိ ရန်ကုန်မြို့သို့ လာရောက်တိုင်ပင်ဆွေးနွေးပေးမည်
-image: Max Healthcare - India.jpg
+image: /images/posts/max-healthcare-india.jpg
 pubDate: 2026-12-05
 updatedDate: ''
 draft: false

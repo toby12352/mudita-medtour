@@ -142,7 +142,7 @@ The schema in `src/content.config.ts` validates every file, and the build fails 
 
 ### Publishing at /admin
 
-`/admin` is [Sveltia CMS](https://sveltiacms.app/) (`public/admin/index.html` and `public/admin/config.yml`). The author signs in with GitHub, chooses English posts or Myanmar posts, picks the Type (Articles, Patient Testimonials, or News & Updates), and writes one post. The form requires a post photo under Description; that file and images dropped into the body are stored in `public/images/posts`. Every save is a commit. There is no database.
+`/admin` is [Sveltia CMS](https://sveltiacms.app/) (`public/admin/index.html` and `public/admin/config.yml`). The author signs in with GitHub, chooses English posts or Myanmar posts, picks the Type (Articles, Patient Testimonials, or News & Updates), and writes one post. The form requires a post photo under Description; that file and images dropped into the body are stored in `public/images/posts`. Each post collection must set `media_folder` and `public_folder` itself, because a collection with `path` does not inherit the global pair. Every save is a commit. There is no database.
 
 - **Save** commits the post and images to the `content` branch. That does not deploy production.
 - When a batch is ready, open or update one pull request from `content` into `main` and merge it. That merge is the production deploy. A Deploy Preview on that pull request is free.

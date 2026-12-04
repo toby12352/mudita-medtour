@@ -2,7 +2,7 @@
 type: patient-testimonials
 title: Ganglion Cyst - Patient Testimonial
 description: လက်ကောက်ဝတ်မှာ ထူးဆန်းတဲ့ အဖုအကျိတ်လေးတွေ ပေါ်လာလို့ ကင်ဆာများလားဆိုပြီး စိုးရိမ်စိတ်ပူပြီး Phayathai Phahoyothin ဆေးရုံကြီးမှာ ခွဲစိတ်မှုခံယူခဲ့တဲ့ Mudita MedTour ရဲ့လူနာလေးနဲ့ပက်သက်ပြီး ဒီကျန်းမာရေးအခြေအနေအကြောင်းလေး ‌ေ၀မျှပေးလိုက်ရပါတယ်။
-image: patient testimonial.jpg
+image: /images/posts/ganglion-cyst-patient-testimonial.jpg
 pubDate: 2026-06-25
 updatedDate: ''
 draft: false

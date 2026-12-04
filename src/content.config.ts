@@ -10,6 +10,17 @@ const blankToUndefined = (value: unknown) =>
 
 const optionalText = z.preprocess(blankToUndefined, z.string().min(1).optional());
 const optionalDate = z.preprocess(blankToUndefined, z.coerce.date().optional());
+// Public upload path only. A bare file name (CMS entry-relative) fails the build.
+const optionalPostImage = z.preprocess(
+  blankToUndefined,
+  z
+    .string()
+    .regex(
+      /^\/images\/posts\/[^/]+$/,
+      'Must be a public path such as /images/posts/hip-replacement.jpg',
+    )
+    .optional(),
+);
 
 // Keep frontmatter fields in sync with the post collections in public/admin/config.yml
 // (GitHub backend, not Git Gateway). One file per post, in `{locale}/{type}/`.
@@ -20,7 +31,7 @@ const posts = defineCollection({
     type: z.enum(postTypes),
     title: optionalText,
     description: optionalText,
-    image: optionalText,
+    image: optionalPostImage,
     pubDate: optionalDate,
     updatedDate: optionalDate,
     draft: z.preprocess(blankToUndefined, z.boolean().default(false)),
